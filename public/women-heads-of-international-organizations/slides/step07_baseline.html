@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 7 · Simple baseline to beat</title>
+<style>
+  /* 16:9 slides (1280 × 720 each), stacked and scaled to the window width.
+     Charts and numbers from scripts/step07_baseline.py (figures/step07_*.png, data/clean/step07_baseline.json). */
+  :root { --ink:#1d2433; --muted:#5d6677; --faint:#8a92a3; --line:#dde1e8; --paper:#fff; --bg:#eef0f4;
+          --accent:#3f51b5; --accent-soft:#eef0fb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); padding: 20px 0;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .frame { margin: 0 auto 20px; overflow: hidden; }
+  .slide { width: 1280px; height: 720px; background: var(--paper); transform-origin: top left;
+           padding: 32px 44px 22px; display: flex; flex-direction: column; gap: 12px;
+           box-shadow: 0 4px 24px rgba(20,30,60,.12); }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 27px; line-height: 1.2; }
+  .sub { font-size: 15px; color: var(--muted); margin-top: -4px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+  .two { flex: 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; min-height: 0; }
+  .body { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; min-height: 0; }
+  .chart { display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .chart img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .box h2 { font-size: 17px; }
+  .box ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .box li { font-size: 15px; line-height: 1.42; color: var(--muted); }
+  .box li::before { content: "• "; color: var(--accent); }
+  .box li b { color: var(--ink); }
+  .take { margin-top: auto; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px;
+          font-size: 14.5px; line-height: 1.42; color: var(--ink); }
+  .take b { color: var(--accent); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint);
+       font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 6px 8px; border-bottom: 1px solid #eef0f4; vertical-align: top; line-height: 1.35; color: var(--muted); }
+  td:first-child { color: var(--ink); white-space: nowrap; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.best td { background: #e8f8f3; color: var(--ink); font-weight: 600; }
+  footer { margin-top: auto; font-size: 11.5px; color: var(--faint); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- 1 · The rules and the fair test -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 7 · Simple baseline to beat · 1 of 3</div>
+  <h1>Four rules so simple they need no thinking. The model has to beat them</h1>
+  <div class="sub">Each rule gives every head a chance of being a woman. If step 9's model can't beat these, it has learned nothing worth reporting</div>
+  <div class="two">
+    <div class="box">
+      <h2>The four rules</h2>
+      <table>
+        <tr><th>Rule</th><th>The chance it gives each head</th></tr>
+        <tr><td><span class="dot" style="background:#9aa0aa"></span>Always man</td><td>the same for everyone: the share of women in the training rows (15%)</td></tr>
+        <tr><td><span class="dot" style="background:#257de0"></span>Time only</td><td>rises with the start year (logistic regression on <code>start</code>)</td></tr>
+        <tr><td><span class="dot" style="background:#f47230"></span>Selection only</td><td>the share of women in the head's <code>selection</code> group: appointed 26%, elected 6%, rotation 3% (training years)</td></tr>
+        <tr><td><span class="dot" style="background:#00b894"></span>Time + selection</td><td>both together: the two strongest patterns from step 5</td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h2>A fair test: fit on the past, score on the future</h2>
+      <ul>
+        <li><b>Fit</b> each rule on the <b>274 heads before 2015</b> (40 women, 15%).</li>
+        <li><b>Score</b> it on the <b>109 heads from 2015</b> on (42 women, 39%), which it never saw.</li>
+        <li><b>Ranking (AUC):</b> how often a woman gets a higher chance than a man. 0.5 = coin flip.</li>
+        <li><b>Honest chances (Brier):</b> the average of (chance − what happened)². Lower is better.</li>
+        <li>Only 109 test heads, so each AUC gets a <b>95% range</b> (2,000 resamples of the test rows).</li>
+      </ul>
+      <div class="take"><b>2015 was confirmed in step 8</b> (it splits the women 40 / 42). Step 8 checks that this script uses the same <code>TEST_FROM</code>, so step 10 compares like with like.</div>
+    </div>
+  </div>
+  <footer><span>Rows: data/clean/model_rows.csv (383) · made by scripts/step07_baseline.py</span><span>Numbers: data/clean/step07_baseline.json</span></footer>
+</div></div>
+
+<!-- 2 · Scores -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 7 · Simple baseline to beat · 2 of 3</div>
+  <h1>Time + selection is the bar: AUC 0.69, Brier 0.220 on unseen years</h1>
+  <div class="sub">Scores on the 109 heads who started in 2015 or later · black lines = 95% range</div>
+  <div class="body">
+    <div class="chart"><img src="../figures/step07_1_scores.png" alt="AUC and Brier score for the four rules on the test years"></div>
+    <div class="box">
+      <h2>What the scores show</h2>
+      <table>
+        <tr><th>Rule</th><th class="n">AUC</th><th class="n">Brier</th><th class="n">Accuracy</th></tr>
+        <tr><td>Always man</td><td class="n">0.50</td><td class="n">0.294</td><td class="n">62%</td></tr>
+        <tr><td>Time only</td><td class="n">0.53</td><td class="n">0.239</td><td class="n">62%</td></tr>
+        <tr><td>Selection only</td><td class="n">0.66</td><td class="n">0.276</td><td class="n">62%</td></tr>
+        <tr class="best"><td>Time + selection</td><td class="n">0.69</td><td class="n">0.220</td><td class="n">69%</td></tr>
+      </table>
+      <ul>
+        <li><b>Accuracy misleads again:</b> "always man" is right only 62% here, not 79%, because women are 39% of test heads.</li>
+        <li><b>Time alone barely ranks</b> (0.53, range 0.41–0.64). Inside 2015–26 the year hardly tells heads apart.</li>
+        <li><b>Selection ranks well</b> (0.66), but its chances are too low (14% vs 39% actual).</li>
+      </ul>
+      <div class="take"><b>For step 9:</b> the model must beat <b>AUC 0.69 and Brier 0.220</b>. The ranges are wide (0.59–0.79), so a gain under about 0.1 AUC is not a clear win.</div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step07_1_scores.png · made by scripts/step07_baseline.py</span><span>Accuracy uses a 50% cut-off</span></footer>
+</div></div>
+
+<!-- 3 · Over time, and why the fair test matters -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 7 · Simple baseline to beat · 3 of 3</div>
+  <h1>Every rule guesses too few women after 2015</h1>
+  <div class="sub">Each rule's average chance per 5-year group (all rules fitted on heads before 2015) against the actual share of women</div>
+  <div class="body">
+    <div class="chart"><img src="../figures/step07_2_over_time.png" alt="Predicted share of women by each rule against the actual share, 1985 to 2026"></div>
+    <div class="box">
+      <h2>Why this matters</h2>
+      <ul>
+        <li><b>Women's share rose faster than the past trend.</b> On average, the rules predict 14–34% women; the actual share is 39%.</li>
+        <li>Time + selection bends down after 2020 because more recent heads are <b>elected</b> (70% in 2025–26), and elected heads were rarely women before 2015. Since 2015 they are 27% women.</li>
+        <li><b>Scoring on the training rows flatters the rules:</b> time + selection gets AUC <b>0.78</b> on all 383 rows but <b>0.69</b> on unseen years. Time only falls from 0.70 to 0.53.</li>
+      </ul>
+      <div class="take"><b>For steps 9–10:</b> report scores on the unseen years only. Expect the model's chances to run low too. A calibration check in step 10 shows how much.</div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step07_2_over_time.png · made by scripts/step07_baseline.py</span><span>Next: step 8, split the data by time</span></footer>
+</div></div>
+
+<script>
+  // Scale each fixed 1280 × 720 slide to the window width, keeping its shape.
+  function fit() {
+    const s = Math.min((window.innerWidth - 40) / 1280, 1.5);
+    document.querySelectorAll(".frame").forEach(f => {
+      f.style.width = 1280 * s + "px";
+      f.style.height = 720 * s + "px";
+      f.firstElementChild.style.transform = "scale(" + s + ")";
+    });
+  }
+  window.addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>

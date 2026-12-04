@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 5 · Explore</title>
+<style>
+  /* 16:9 slides (1280 × 720 each), stacked and scaled to the window width.
+     Charts come from scripts/step05_explore.py (figures/step05_*.png); numbers from data/clean/step05_explore.json. */
+  :root { --ink:#1d2433; --muted:#5d6677; --faint:#8a92a3; --line:#dde1e8; --paper:#fff; --bg:#eef0f4;
+          --accent:#3f51b5; --accent-soft:#eef0fb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); padding: 20px 0;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .frame { margin: 0 auto 20px; overflow: hidden; }
+  .slide { width: 1280px; height: 720px; background: var(--paper); transform-origin: top left;
+           padding: 32px 44px 22px; display: flex; flex-direction: column; gap: 12px;
+           box-shadow: 0 4px 24px rgba(20,30,60,.12); }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 27px; line-height: 1.2; }
+  .sub { font-size: 15px; color: var(--muted); margin-top: -4px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+  .body { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; min-height: 0; }
+  .body.wide { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .chart { display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .chart img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .box h2 { font-size: 17px; }
+  .box ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .box li { font-size: 15px; line-height: 1.42; color: var(--muted); }
+  .box li::before { content: "• "; color: var(--accent); }
+  .box li b { color: var(--ink); }
+  .take { margin-top: auto; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px;
+          font-size: 14.5px; line-height: 1.42; color: var(--ink); }
+  .take b { color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .row .box li { font-size: 14px; }
+  .tag { font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; margin-right: 4px; }
+  .tag.strong { background: #e8f5ee; color: #1f7a4d; }
+  .tag.weak { background: #fdf2dc; color: #9a5b00; }
+  .tag.flat { background: #f3f4f7; color: var(--muted); }
+  footer { margin-top: auto; font-size: 11.5px; color: var(--faint); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Time -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 5 · Explore · 1 of 7</div>
+  <h1>Women's share of new heads took off after 2005</h1>
+  <div class="sub">Each point = all new heads who started in that 5-year group (acting heads left out)</div>
+  <div class="body">
+    <div class="chart"><img src="../figures/step05_1_trend.png" alt="Line chart: share of new heads who are women, by 5-year group, 1945 to 2025"></div>
+    <div class="box">
+      <h2>What the chart shows</h2>
+      <ul>
+        <li><b>Before 1985: 3 of 234 heads were women.</b> Too few to learn from, so the model starts in 1985.</li>
+        <li><b>1985–1999: 9%</b> of 131 new heads.</li>
+        <li><b>2000–2009: 16%</b> of 96.</li>
+        <li><b>2010–2026: 35%</b> of 156, peaking at 41% in 2015–19.</li>
+        <li>The last point (2025–) is only 10 heads, so its dip is not reliable.</li>
+      </ul>
+      <div class="take"><b>For the model:</b> time is the biggest pattern. The start year has to be in every model, or anything else that grew over time will look important just because of time.</div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step05_1_trend.png · made by scripts/step05_explore.py</span><span>383 model rows = non-acting heads since 1985 · 82 women (21.4%)</span></footer>
+</div></div>
+
+<!-- 2 · Selection -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 5 · Explore · 2 of 7</div>
+  <h1>Heads the Secretary-General appoints are women far more often</h1>
+  <div class="sub">Column <code>selection</code>: how the organization chooses its head, compared inside each period</div>
+  <div class="body">
+    <div class="chart"><img src="../figures/step05_2_selection.png" alt="Bar chart: share of women by selection method and period"></div>
+    <div class="box">
+      <h2>What the chart shows</h2>
+      <ul>
+        <li><b>Appointed by the Secretary-General: 34%</b> women overall (169 heads).</li>
+        <li><b>Elected by member governments: 12%</b> (173 heads).</li>
+        <li><b>UNGA president, by rotation: 7%</b> (41 heads).</li>
+        <li>The gap is there <b>in every period</b>, so it is not just time. In 2010–26, about half of appointed heads were women.</li>
+        <li>Elected heads caught up partly after 2010 (4% → 25%).</li>
+      </ul>
+      <div class="take"><b>For the model:</b> the clearest signal so far. <code>selection</code> goes in.</div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step05_2_selection.png · made by scripts/step05_explore.py</span><span>n = number of new heads in that bar</span></footer>
+</div></div>
+
+<!-- 3 · History -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 5 · Explore · 3 of 7</div>
+  <h1>A woman before helps a little, but the groups are small</h1>
+  <div class="sub">Columns <code>prev_woman</code> and <code>ever_woman_before</code>, compared inside each period</div>
+  <div class="body">
+    <div class="chart"><img src="../figures/step05_3_history.png" alt="Bar charts: share of women by whether the previous head or any earlier head was a woman, by period"></div>
+    <div class="box">
+      <h2>What the chart shows</h2>
+      <ul>
+        <li><b>Previous head a woman:</b> 27% vs 14% in 2000–09, 40% vs 33% in 2010–26.</li>
+        <li><b>Ever had a woman head:</b> 23% vs 12% in 2000–09, 41% vs 28% in 2010–26.</li>
+        <li>The "Yes" groups are small: only <b>6</b> and <b>11</b> heads followed a woman before 2010.</li>
+        <li>Without splitting by period it is 33% vs 20% and 30% vs 16%. Part of that gap is only time: organizations that had a woman before are mostly in recent years.</li>
+      </ul>
+      <div class="take"><b>For the model:</b> a small push, maybe. Keep both and let the model with time decide.</div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step05_3_history.png · made by scripts/step05_explore.py</span><span><code>prev_woman</code> is empty for an organization's first head</span></footer>
+</div></div>
+
+<!-- 4 · Home country numbers -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 5 · Explore · 4 of 7</div>
+  <h1>Home country: women in politics and equal laws line up; democracy and wealth don't</h1>
+  <div class="sub">Heads split into four equal groups (quarters, Q1–Q4) by their home country's value the year before they started</div>
+  <div class="body wide">
+    <div class="chart"><img src="../figures/step05_4_home_numbers.png" alt="Five small bar charts: share of women by quarter of each home-country measure"></div>
+    <div class="row">
+      <div class="box"><ul>
+        <li><b>Rises step by step:</b> women ministers 9% → 33%, women MPs 9% → 43%, legal equality (WBL) 12% → 34%.</li>
+      </ul></div>
+      <div class="box"><ul>
+        <li><b>No clear pattern:</b> democracy (19 / 28 / 22 / 18%) and GDP per person (15 / 29 / 16 / 26%) go up and down.</li>
+      </ul></div>
+      <div class="box"><ul>
+        <li><b>Careful:</b> women MPs has only 267 of 383 rows (data starts 1997), and these measures also rise with time (slide 6).</li>
+      </ul></div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step05_4_home_numbers.png · made by scripts/step05_explore.py</span><span>Numbers under each title = heads with a value for that measure</span></footer>
+</div></div>
+
+<!-- 5 · Home country yes/no -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 5 · Explore · 5 of 7</div>
+  <h1>A woman leading the home country or its foreign ministry: somewhat higher</h1>
+  <div class="sub">Columns <code>woman_chief_exec</code> and <code>woman_foreign_minister</code>, the year before the head started</div>
+  <div class="body">
+    <div class="chart"><img src="../figures/step05_5_home_yesno.png" alt="Bar chart: share of women by whether the home country had a woman leader or foreign minister"></div>
+    <div class="box">
+      <h2>What the chart shows</h2>
+      <ul>
+        <li><b>Woman leading the country:</b> 37% vs 21%. But "Yes" is only <b>27</b> heads.</li>
+        <li><b>Woman foreign minister:</b> 30% vs 20% (53 heads with "Yes").</li>
+        <li>Both are rarer in early years, so some of this gap is time again.</li>
+      </ul>
+      <div class="take"><b>For the model:</b> worth keeping, but with so few "Yes" rows the model's answer will be uncertain.</div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step05_5_home_yesno.png · made by scripts/step05_explore.py</span><span>376 of 383 heads have both values</span></footer>
+</div></div>
+
+<!-- 6 · Tied to time -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 5 · Explore · 6 of 7</div>
+  <h1>Most of these measures also rise with time, so they are tangled with it</h1>
+  <div class="sub">Rank correlation of each column with the start year: 0 = no link, 1 = always rises together</div>
+  <div class="body">
+    <div class="chart"><img src="../figures/step05_6_with_time.png" alt="Bar chart: rank correlation of each column with the start year"></div>
+    <div class="box">
+      <h2>Why this matters</h2>
+      <ul>
+        <li><b>Women ministers (0.56), legal equality (0.45) and women MPs (0.40)</b> rose over the years more strongly than the label itself (<code>woman</code>, 0.28, orange).</li>
+        <li>So a head from a country with many women ministers is also, usually, a <b>recent</b> head, and recent heads are more often women anyway.</li>
+        <li>From charts alone we can't tell which one matters. Democracy (−0.06) did not change with time.</li>
+      </ul>
+      <div class="take"><b>For the model:</b> this is why step 9 puts the start year next to each measure. The model can then ask: among heads from the same years, does the measure still matter?</div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step05_6_with_time.png · made by scripts/step05_explore.py</span><span>Spearman correlation on the 383 model rows</span></footer>
+</div></div>
+
+<!-- 7 · Region + summary -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 5 · Explore · 7 of 7</div>
+  <h1>Region makes little difference · Summary of step 5</h1>
+  <div class="sub">Column <code>region</code>: the UN regional group of the head's country</div>
+  <div class="body">
+    <div class="chart"><img src="../figures/step05_7_region.png" alt="Bar chart: share of women by UN regional group"></div>
+    <div class="box">
+      <h2>What to carry into the model</h2>
+      <ul>
+        <li><span class="tag strong">strong</span><b>Start year</b> and <b>selection</b> (appointed vs elected).</li>
+        <li><span class="tag strong">strong, but tied to time</span>women ministers, women MPs, legal equality.</li>
+        <li><span class="tag weak">small or few rows</span>previous head a woman, ever a woman head, woman leader, woman foreign minister.</li>
+        <li><span class="tag flat">flat</span>democracy, GDP per person, region (17–23%; Eastern Europe only 18 heads).</li>
+      </ul>
+      <div class="take"><b>Remember:</b> these are simple comparisons, not causes. The model (step 9) checks each one while holding the others steady.</div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step05_7_region.png · made by scripts/step05_explore.py</span><span>Next: step 6, pick the label</span></footer>
+</div></div>
+
+<script>
+  // Scale each fixed 1280 × 720 slide to the window width, keeping its shape.
+  function fit() {
+    const s = Math.min((window.innerWidth - 40) / 1280, 1.5);
+    document.querySelectorAll(".frame").forEach(f => {
+      f.style.width = 1280 * s + "px";
+      f.style.height = 720 * s + "px";
+      f.firstElementChild.style.transform = "scale(" + s + ")";
+    });
+  }
+  window.addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>

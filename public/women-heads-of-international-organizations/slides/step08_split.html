@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 8 · Split the data by time</title>
+<style>
+  /* 16:9 slides (1280 × 720 each), stacked and scaled to the window width.
+     Charts and numbers from scripts/step08_split.py (figures/step08_*.png, data/clean/step08_split.json). */
+  :root { --ink:#1d2433; --muted:#5d6677; --faint:#8a92a3; --line:#dde1e8; --paper:#fff; --bg:#eef0f4;
+          --accent:#3f51b5; --accent-soft:#eef0fb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); padding: 20px 0;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .frame { margin: 0 auto 20px; overflow: hidden; }
+  .slide { width: 1280px; height: 720px; background: var(--paper); transform-origin: top left;
+           padding: 32px 44px 22px; display: flex; flex-direction: column; gap: 12px;
+           box-shadow: 0 4px 24px rgba(20,30,60,.12); }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 27px; line-height: 1.2; }
+  .sub { font-size: 15px; color: var(--muted); margin-top: -4px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+  .two { flex: 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; min-height: 0; }
+  .body { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; min-height: 0; }
+  .chart { display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .chart img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .box h2 { font-size: 17px; }
+  .box ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .box li { font-size: 15px; line-height: 1.42; color: var(--muted); }
+  .box li::before { content: "• "; color: var(--accent); }
+  .box li b { color: var(--ink); }
+  .take { margin-top: auto; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px;
+          font-size: 14.5px; line-height: 1.42; color: var(--ink); }
+  .take b { color: var(--accent); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint);
+       font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 6px 8px; border-bottom: 1px solid #eef0f4; vertical-align: top; line-height: 1.35; color: var(--muted); }
+  td:first-child { color: var(--ink); white-space: nowrap; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.best td { background: #e8f8f3; color: var(--ink); font-weight: 600; }
+  .body.wide { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .row .box li { font-size: 14px; }
+  footer { margin-top: auto; font-size: 11.5px; color: var(--faint); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- 1 · The split -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 8 · Split the data by time · 1 of 3</div>
+  <h1>Learn from heads before 2015, test on heads from 2015 on</h1>
+  <div class="sub">The model is used the way it would be in real life: learn from the choices made so far, then predict the next ones</div>
+  <div class="body wide">
+    <div class="chart"><img src="../figures/step08_1_split.png" alt="New heads per year from 1985 to 2026, coloured by train, validation folds and test"></div>
+    <div class="row">
+      <div class="box">
+        <h2>Train · 1985–2014</h2>
+        <ul>
+          <li><b>274 heads, 40 women</b> (15%), 58 organizations.</li>
+          <li>Step 9 fits and tunes the model here only.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h2>Tuning inside train</h2>
+        <ul>
+          <li><b>Fold 1:</b> fit on 1985–2004, check on 2005–09 (55 heads, 11 women).</li>
+          <li><b>Fold 2:</b> fit on 1985–2009, check on 2010–14 (47 heads, 13 women).</li>
+          <li>Scored together: 102 heads, 24 women.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h2>Test · 2015–2026 (locked)</h2>
+        <ul>
+          <li><b>109 heads, 42 women</b> (39%), all 62 organizations.</li>
+          <li>Scored <b>once</b>, in step 10. Never used to choose inputs or settings.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step08_1_split.png · made by scripts/step08_split.py</span><span>Split: data/clean/split.csv (columns <code>set</code> and <code>fold</code>)</span></footer>
+</div></div>
+
+<!-- 2 · Why 2015 -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 8 · Split the data by time · 2 of 3</div>
+  <h1>2015 splits the women about in half: 40 to learn from, 42 to test on</h1>
+  <div class="sub">Every cut-off year is a trade: more women in train means fewer in test, and a less certain final score</div>
+  <div class="body">
+    <div class="chart"><img src="../figures/step08_2_cutoffs.png" alt="Women in train and test, and width of the 95% AUC range, for cut-off years 2008 to 2020"></div>
+    <div class="box">
+      <h2>Why not earlier or later?</h2>
+      <ul>
+        <li><b>Earlier (2010):</b> the test is surer (range 0.17 wide), but train has only <b>27 women</b>, enough for about 2 inputs.</li>
+        <li><b>Later (2020):</b> train gets 62 women, but the test has only <b>20</b>. The AUC range is 0.30 wide, so the final score would say little.</li>
+        <li><b>2015:</b> 40 / 42 women, range 0.20 wide, 12 test years. It is also the cut-off step 7's baselines used, so step 10 compares like with like.</li>
+        <li><b>Why not random?</b> Women's share rose from 15% to 39%. A random split lets the model learn from 2020 heads, then "predict" 2012 heads.</li>
+      </ul>
+      <div class="take"><b>Chosen:</b> <code>TEST_FROM = 2015</code>. The script checks that step 7 used the same year.</div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step08_2_cutoffs.png · made by scripts/step08_split.py</span><span>AUC range: time + selection baseline, 1,000 resamples of each test set</span></footer>
+</div></div>
+
+<!-- 3 · Leakage checks and what carries forward -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 8 · Split the data by time · 3 of 3</div>
+  <h1>Five leakage checks pass. Four things change how step 9 is built</h1>
+  <div class="sub">The script stops if any check fails</div>
+  <div class="two">
+    <div class="box">
+      <h2>Checks: nothing from the future reaches train</h2>
+      <table>
+        <tr><th>Check</th><th>Result</th></tr>
+        <tr><td>Every train head starts before every test head</td><td>2014 &lt; 2015 ✓</td></tr>
+        <tr><td>Home-country values in train come from before 2015</td><td>latest: 2013 ✓</td></tr>
+        <tr><td><code>prev_woman</code>, <code>ever_woman_before</code> use only earlier heads</td><td>rebuilt, all 62 orgs ✓</td></tr>
+        <tr><td>Each tuning fold fits only on earlier years</td><td>both folds ✓</td></tr>
+        <tr><td>Step 7 used the same cut-off</td><td>2015 ✓</td></tr>
+      </table>
+      <div class="take"><b>Rule for step 9:</b> anything learned from data (fill-in values for gaps, scaling, group shares, penalty strength) is learned from the fit rows only, then applied to the rest.</div>
+    </div>
+    <div class="box">
+      <h2>Carry into step 9</h2>
+      <ul>
+        <li><b>Only 40 women to learn from</b>, so about <b>4 inputs</b> by the 10-per-input rule, not the 8 that step 6 counted on all 82. Firth regression helps, but keep the model small.</li>
+        <li><b>Women MPs is missing in 114 of 274 train rows</b> (data starts 1997) but only 2 test rows. Leave it out of the main model.</li>
+        <li><b>WBL is missing in 10 test rows:</b> all heads starting 2025–26, because WBL ends in 2023. Fill them using train data only, or leave WBL out.</li>
+        <li><b>4 organizations appear only in test</b> (AIIB, DCO, DMSPC, DOS). 4 people lead one organization in train and another in test (e.g. Guterres). That is fine, since names are not inputs.</li>
+      </ul>
+    </div>
+  </div>
+  <footer><span>Numbers: data/clean/step08_split.json · made by scripts/step08_split.py</span><span>Next: step 9, build the model</span></footer>
+</div></div>
+
+<script>
+  // Scale each fixed 1280 × 720 slide to the window width, keeping its shape.
+  function fit() {
+    const s = Math.min((window.innerWidth - 40) / 1280, 1.5);
+    document.querySelectorAll(".frame").forEach(f => {
+      f.style.width = 1280 * s + "px";
+      f.style.height = 720 * s + "px";
+      f.firstElementChild.style.transform = "scale(" + s + ")";
+    });
+  }
+  window.addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>

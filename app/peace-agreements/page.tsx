@@ -2,7 +2,7 @@ import Link from 'next/link';
 import DatasetTabs from '../../components/DatasetTabs';
 import {navigationCountries} from '../../lib/navigation';
 import {lastUpdated} from '../../lib/project-log';
-export const metadata={title:'Peace agreements · GE / UN Data',description:'Which peace agreements mention women, and does it matter who is at the table? A three-part data science project using the PA-X Peace Agreements Database, the Peace Agreement Delegate Dataset (PADD) and the CFR Women’s Participation in Peace Processes tracker.'};
+export const metadata={title:'Projects · GE / UN Data',description:'Data science projects on women at the table. Peace agreements: which agreements mention women, and does it matter who is at the table (PA-X, PADD, CFR)? International organizations: what makes an organization more likely to choose a woman as its head (GWL Voices)?'};
 const B='/peace-agreements/';
 interface Part{id:string;label:string;data:string;question:string;intro:string;finding:string;slides:string;notebook:string;downloads:{href:string;label:string;external?:boolean}[];note?:string}
 const PARTS:Part[]=[
@@ -23,15 +23,22 @@ const PARTS:Part[]=[
   slides:B+'women-negotiators-and-gender-provisions.html',notebook:B+'women-negotiators-and-gender-provisions.ipynb',
   downloads:[{href:B+'women-negotiators-and-gender-provisions.csv',label:'Joined data (CSV, 33 agreements)'},{href:B+'cfr-womens-participation-73-processes.csv',label:'CFR data (CSV, 73 processes)'},{href:B+'cfr-to-pax-match.csv',label:'CFR → PA-X matches (CSV)'},{href:B+'cfr-pages-collected.html',label:'All 73 CFR pages collected ↗',external:true}]},
 ];
+const G='/women-heads-of-international-organizations/';
+const GWL_STEPS=[['step01_question','1 · Question'],['step02_data','2 · Data'],['step03_clean','3 · Clean'],['step04_dictionary','4 · Columns'],['step05_explore','5 · Explore'],['step06_label','6 · Label'],['step07_baseline','7 · Baseline'],['step08_split','8 · Split'],['step09_model','9 · Model'],['step10_test','10 · Test'],['step11_interpret','11 · Interpret'],['step12_report','12 · The answer']];
 const updated=new Date(lastUpdated+'T12:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
 export default async function Page({searchParams}:{searchParams:Promise<{countries?:string|string[]}>}){
  const params=await searchParams;const selected=navigationCountries(params.countries);
- return <><header><Link className="brand" href="/">GE<span> / UN DATA</span></Link><span>PEACE AGREEMENTS</span></header><main className="project-log"><DatasetTabs active="/peace-agreements" countries={selected}/>
-  <div className="eyebrow">A THREE-PART DATA SCIENCE PROJECT · PA-X · PADD · CFR</div>
-  <h1>Which peace agreements mention women, and does it matter who is at the table?</h1>
-  <p className="intro">Each part adds one dataset and asks a question the previous part couldn’t. Every part has its slides, a Jupyter notebook to download, and its data.</p>
+ return <><header><Link className="brand" href="/">GE<span> / UN DATA</span></Link><span>PROJECTS</span></header><main className="project-log"><DatasetTabs active="/peace-agreements" countries={selected}/>
+  <div className="eyebrow">DATA SCIENCE PROJECTS · PEACE AGREEMENTS · INTERNATIONAL ORGANIZATIONS</div>
+  <h1>Women at the table: in peace agreements and at the head of international organizations</h1>
+  <p className="intro">Two data science projects. Each has its slides, a Jupyter notebook to download, and a summary of what the data shows.</p>
   <p className="project-updated">Last updated {updated} · <Link href="/project-log">Project log: questions, data issues & decisions →</Link> · <Link href="/ask-history">Questions people asked the AI →</Link></p>
-  <nav className="log-jump" aria-label="Parts of the project">{PARTS.map(p=><a key={p.id} href={'#'+p.id}>{p.label} · {p.data}</a>)}</nav>
+  <nav className="log-jump" aria-label="Projects and parts">{PARTS.map(p=><a key={p.id} href={'#'+p.id}>Peace agreements · {p.label}</a>)}<a href="#international-organizations">International organizations · GWL Voices</a></nav>
+  <section id="peace-agreements" className="project-part" aria-labelledby="peace-agreements-h">
+   <div className="eyebrow">PROJECT 1 · A THREE-PART PROJECT · PA-X · PADD · CFR</div>
+   <h2 id="peace-agreements-h">Which peace agreements mention women, and does it matter who is at the table?</h2>
+   <p className="project-part-intro">Each part adds one dataset and asks a question the previous part couldn’t. Every part has its slides, a Jupyter notebook to download, and its data.</p>
+  </section>
   {PARTS.map(p=><section key={p.id} id={p.id} className="project-part" aria-labelledby={p.id+'-h'}>
    <div className="eyebrow">{p.label.toUpperCase()} · {p.data}</div>
    <h2 id={p.id+'-h'}>{p.question}</h2>
@@ -41,7 +48,17 @@ export default async function Page({searchParams}:{searchParams:Promise<{countri
    <div className="project-slides"><iframe src={p.slides} title={`${p.label}: ${p.question} Slides`} loading="lazy"/></div>
    <p className="project-note">Click the slides, then use ← → to move between them. Every slide links to its notebook; put it in the same folder as the CSVs (including the part 1 PA-X CSV) to run it.{p.note?' '+p.note:''}</p>
   </section>)}
+  <section id="international-organizations" className="project-part" aria-labelledby="international-organizations-h">
+   <div className="eyebrow">PROJECT 2 · GWL VOICES · OWID · WHOGOV · WORLD BANK · V-DEM</div>
+   <h2 id="international-organizations-h">When an international organization chooses a new head, what makes it more likely to choose a woman?</h2>
+   <p className="project-part-intro">GWL Voices lists every head of 62 international organizations from 1909 to 2026: 639 heads, only 3 of the 234 before 1985 women. The 383 heads chosen from 1985 on are joined to facts about their home country and to how each organization picks its head. A Firth logistic regression learns from 1985–2014 and is then tested once on the 109 heads chosen in 2015–2026.</p>
+   <p className="project-finding"><strong>Finding:</strong> Two things matter most: when the choice is made, and who makes it. The odds of a woman roughly double every decade. For a head chosen in 2020, the chance is about 58% when the UN Secretary-General appoints and 24% when member countries elect. Home-country measures add little once those two are accounted for. On the unseen years the model ranks a woman above a man 69% of the time, and it still expects too few women (32% vs 39%).</p>
+   <div className="project-actions"><a className="button" href={G+'slides/index.html'} target="_blank" rel="noopener">Open all 12 decks full screen ↗</a><a className="button secondary" href={G+'women-heads-of-international-organizations.ipynb'} download>Download the notebook (.ipynb)</a><a className="button secondary" href={G+'women-heads-of-international-organizations-report.md'} download>Download the report (.md)</a></div>
+   <nav className="log-jump" aria-label="Steps of the international organizations project">{GWL_STEPS.map(([f,l])=><a key={f} href={G+'slides/'+f+'.html'} target="gwl-slides">{l}</a>)}</nav>
+   <div className="project-slides"><iframe name="gwl-slides" src={G+'slides/step12_report.html'} title="International organizations: what makes a woman more likely to be chosen as head? Slides" loading="lazy"/></div>
+   <p className="project-note">The slides open on step 12, the answer. Pick a step above to switch decks, and scroll inside the slides to move through a deck. The notebook shows every step’s tables and charts; it re-runs the project’s Python scripts, which aren’t included in the download.</p>
+  </section>
   <p className="project-updated" style={{marginTop:40}}><Link href="/project-log">Project log →</Link> Questions considered, data sources, every data issue found and how it was handled, and dated updates. Last updated {updated}.</p>
-  <footer><p>Data: PA-X Peace Agreements Database, Version 10, University of Edinburgh (peaceagreements.org) · Peace Agreement Delegate Dataset 1.0, E. Good, Harvard Dataverse (doi:10.7910/DVN/MBMU7F), CC0 · Council on Foreign Relations, Women’s Participation in Peace Processes (cfr.org).</p><p>Independent explorer.<br/>Not affiliated with the data publishers.</p></footer>
+  <footer><p>Peace agreements data: PA-X Peace Agreements Database, Version 10, University of Edinburgh (peaceagreements.org) · Peace Agreement Delegate Dataset 1.0, E. Good, Harvard Dataverse (doi:10.7910/DVN/MBMU7F), CC0 · Council on Foreign Relations, Women’s Participation in Peace Processes (cfr.org).<br/>International organizations data: GWL Voices, Women in Multilateralism · Our World in Data (from V-Dem) · WhoGov v4.0 (Nyrup & Bramwell) · World Bank, World Development Indicators and Women, Business and the Law · V-Dem v16.</p><p>Independent explorer.<br/>Not affiliated with the data publishers.</p></footer>
  </main></>;
 }

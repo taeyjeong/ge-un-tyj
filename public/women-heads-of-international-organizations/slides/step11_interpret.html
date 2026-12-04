@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 11 · Interpret the results</title>
+<style>
+  /* 16:9 slides (1280 × 720 each), stacked and scaled to the window width.
+     Charts and numbers from scripts/step11_interpret.py (figures/step11_*.png, data/clean/step11_interpret.json). */
+  :root { --ink:#1d2433; --muted:#5d6677; --faint:#8a92a3; --line:#dde1e8; --paper:#fff; --bg:#eef0f4;
+          --accent:#3f51b5; --accent-soft:#eef0fb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); padding: 20px 0;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .frame { margin: 0 auto 20px; overflow: hidden; }
+  .slide { width: 1280px; height: 720px; background: var(--paper); transform-origin: top left;
+           padding: 32px 44px 22px; display: flex; flex-direction: column; gap: 12px;
+           box-shadow: 0 4px 24px rgba(20,30,60,.12); }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 27px; line-height: 1.2; }
+  .sub { font-size: 15px; color: var(--muted); margin-top: -4px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+  .two { flex: 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; min-height: 0; }
+  .body { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; min-height: 0; }
+  .chart { display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .chart img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .box h2 { font-size: 17px; }
+  .box ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .box li { font-size: 15px; line-height: 1.42; color: var(--muted); }
+  .box li::before { content: "• "; color: var(--accent); }
+  .box li b { color: var(--ink); }
+  .take { margin-top: auto; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px;
+          font-size: 14.5px; line-height: 1.42; color: var(--ink); }
+  .take b { color: var(--accent); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint);
+       font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 6px 8px; border-bottom: 1px solid #eef0f4; vertical-align: top; line-height: 1.35; color: var(--muted); }
+  td:first-child { color: var(--ink); white-space: nowrap; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.best td { background: #e8f8f3; color: var(--ink); font-weight: 600; }
+  .body.wide { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .row .box li { font-size: 14px; }
+  footer { margin-top: auto; font-size: 11.5px; color: var(--faint); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Main effects -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 11 · Interpret the results · 1 of 4</div>
+  <h1>Each decade about doubles the odds; appointment by the Secretary-General, ×4.5</h1>
+  <div class="sub">All 383 heads (82 women). 95% ranges from 1,000 resamples of whole organizations, each refitted with Firth</div>
+  <div class="two">
+    <div class="box">
+      <h2>The final model on all heads</h2>
+      <table>
+        <tr><th>Input</th><th class="n">Odds ×</th><th class="n">95% range</th></tr>
+        <tr><td>Each 10 years later</td><td class="n">2.1</td><td class="n">1.7–2.8</td></tr>
+        <tr><td>Appointed by the SG (vs elected)</td><td class="n">4.5</td><td class="n">2.6–8.7</td></tr>
+        <tr><td>Regional rotation (UNGA only)</td><td class="n">0.66</td><td class="n">0.44–1.09</td></tr>
+      </table>
+      <h2>In plain chances: the new head is a woman</h2>
+      <table>
+        <tr><th></th><th class="n">1990</th><th class="n">2005</th><th class="n">2020</th></tr>
+        <tr><td>Appointed by the SG</td><td class="n">13%</td><td class="n">31%</td><td class="n">58%</td></tr>
+        <tr><td>Elected by members</td><td class="n">3%</td><td class="n">9%</td><td class="n">24%</td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h2>Why this step is different</h2>
+      <ul>
+        <li>Steps 9–10 asked <b>what predicts</b> the next heads. This step asks step 1's question: <b>what is linked</b> to choosing a woman, once time and selection are held steady?</li>
+        <li><b>All 383 heads</b> are used: the test set has done its job, and estimates need every woman.</li>
+        <li><b>Organizations are resampled whole</b>, because heads of one organization aren't independent (UNGA alone has 41).</li>
+        <li><b>9 measures are tested</b>, so p-values are corrected (Holm).</li>
+      </ul>
+      <div class="take"><b>Stable:</b> every check (without UNGA, year groups, ordinary regression, without 2025–26, training years only) gives ×1.8–2.2 per decade and ×4.1–5.7 for appointment.</div>
+    </div>
+  </div>
+  <footer><span>Made by scripts/step11_interpret.py</span><span>Numbers: data/clean/step11_interpret.json</span></footer>
+</div></div>
+
+<!-- 2 · Measures -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 11 · Interpret the results · 2 of 4</div>
+  <h1>Alone, most home-country measures look linked. After time and selection, only women MPs is</h1>
+  <div class="sub">Grey = the measure alone · blue = after start year + selection · 1 = no link</div>
+  <div class="body" style="grid-template-columns: 2.2fr 1fr;">
+    <div class="chart"><img src="../figures/step11_1_measures.png" alt="Odds ratio of each measure, alone and after start year and selection"></div>
+    <div class="box">
+      <h2>What fades, and what stays</h2>
+      <ul>
+        <li><b>Fades to about 1:</b> women ministers ×1.08, legal equality ×1.06, ever a woman head ×1.11, previous head a woman ×0.75, democracy, GDP. They mostly rose over the same years as women heads.</li>
+        <li><b>Woman leads home country:</b> ×1.52, but the range (0.55–4.05) is far too wide. Only 27 heads came from such a country.</li>
+        <li><b>Women MPs at home:</b> ×1.44 per 10 points (1.15–1.89), p = 0.02 after correction. From 11% to 30% women MPs is about <b>×2</b> the odds.</li>
+      </ul>
+      <div class="take"><b>Most raw links were time.</b> Heads from countries with many women ministers were also, mostly, recent heads.</div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step11_1_measures.png · made by scripts/step11_interpret.py</span><span>n = heads with a value for that measure</span></footer>
+</div></div>
+
+<!-- 3 · Women MPs and the gap -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 11 · Interpret the results · 3 of 4</div>
+  <h1>Elected organizations may be catching up, but the evidence is weak</h1>
+  <div class="sub">Lines = model where the appointed–elected gap can change · dashed = gap held fixed · dots = actual share per 5 years</div>
+  <div class="body" style="grid-template-columns: 2.2fr 1fr;">
+    <div class="chart"><img src="../figures/step11_2_gap_over_time.png" alt="Chance of a woman head by year, appointed versus elected"></div>
+    <div class="box">
+      <h2>The gap over time</h2>
+      <table>
+        <tr><th>Period</th><th class="n">Elected</th><th class="n">Appointed</th></tr>
+        <tr><td>1985–99</td><td class="n">3%</td><td class="n">18%</td></tr>
+        <tr><td>2000–09</td><td class="n">5%</td><td class="n">29%</td></tr>
+        <tr><td>2010–14</td><td class="n">17%</td><td class="n">42%</td></tr>
+        <tr><td>2015–26</td><td class="n">28%</td><td class="n">55%</td></tr>
+      </table>
+      <ul>
+        <li>Elected heads' odds rose faster: <b>×2.8 per decade vs ×1.8</b>.</li>
+        <li>But p = 0.08, and the extra terms don't clearly improve the fit (p = 0.27).</li>
+        <li>It matches step 10: elected heads were the most under-predicted.</li>
+      </ul>
+      <div class="take"><b>Suggestive, not shown.</b></div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step11_2_gap_over_time.png · made by scripts/step11_interpret.py</span><span>Shares: raw counts, no model</span></footer>
+</div></div>
+
+<!-- 4 · Women MPs checks and limits -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 11 · Interpret the results · 4 of 4</div>
+  <h1>The women-MPs link survives every check, but it is a lead, not a result</h1>
+  <div class="sub">Women MPs data starts in 1997 (267 heads), so it was checked several ways</div>
+  <div class="two">
+    <div class="box">
+      <h2>Checks on the women-MPs link</h2>
+      <table>
+        <tr><th>Version</th><th class="n">Odds × per 10 pts</th></tr>
+        <tr><td>Main: start + selection</td><td class="n">1.44</td></tr>
+        <tr><td>Year groups instead of a straight line</td><td class="n">1.47</td></tr>
+        <tr><td>Without UNGA</td><td class="n">1.46</td></tr>
+        <tr><td>Gap allowed to change over time</td><td class="n">1.44</td></tr>
+        <tr><td>Plus region</td><td class="n">1.60</td></tr>
+        <tr><td>Plus women ministers and WBL</td><td class="n">1.62</td></tr>
+      </table>
+      <ul>
+        <li>On the same 267 heads the other measures stay near 1 (×0.95–1.13), so this is about <b>women MPs specifically</b>, not the post-1997 years.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>Why it is only a lead</h2>
+      <ul>
+        <li><b>Never tested for prediction:</b> step 9 left it out because it is missing in 42% of training rows.</li>
+        <li><b>Found after looking</b> at all the data.</li>
+        <li><b>It describes the head's own country</b>, but member states choose. It may show where women candidates are put forward, not why members pick them.</li>
+      </ul>
+      <h2>Limits of the whole study</h2>
+      <ul>
+        <li><b>Not causes:</b> appointing organizations may differ in other ways, e.g. the UN's 2017 gender parity strategy (not tested).</li>
+        <li><b>Small:</b> 383 heads, 82 women, 62 organizations.</li>
+      </ul>
+    </div>
+  </div>
+  <footer><span>Numbers: data/clean/step11_interpret.json · made by scripts/step11_interpret.py</span><span>Next: step 12, write it up</span></footer>
+</div></div>
+
+<script>
+  // Scale each fixed 1280 × 720 slide to the window width, keeping its shape.
+  function fit() {
+    const s = Math.min((window.innerWidth - 40) / 1280, 1.5);
+    document.querySelectorAll(".frame").forEach(f => {
+      f.style.width = 1280 * s + "px";
+      f.style.height = 720 * s + "px";
+      f.firstElementChild.style.transform = "scale(" + s + ")";
+    });
+  }
+  window.addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>

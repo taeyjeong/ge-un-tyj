@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 6 · Pick the label</title>
+<style>
+  /* 16:9 slides (1280 × 720 each), stacked and scaled to the window width.
+     Numbers from data/clean/step06_label.json, made by scripts/step06_label.py. */
+  :root { --ink:#1d2433; --muted:#5d6677; --faint:#8a92a3; --line:#dde1e8; --paper:#fff; --bg:#eef0f4;
+          --accent:#3f51b5; --accent-soft:#eef0fb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); padding: 20px 0;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .frame { margin: 0 auto 20px; overflow: hidden; }
+  .slide { width: 1280px; height: 720px; background: var(--paper); transform-origin: top left;
+           padding: 32px 44px 22px; display: flex; flex-direction: column; gap: 12px;
+           box-shadow: 0 4px 24px rgba(20,30,60,.12); }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 27px; line-height: 1.2; }
+  .sub { font-size: 15px; color: var(--muted); margin-top: -4px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+  .two { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; min-height: 0; }
+  .three { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; min-height: 0; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .box h2 { font-size: 17px; }
+  .box ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .box li { font-size: 15px; line-height: 1.42; color: var(--muted); }
+  .box li::before { content: "• "; color: var(--accent); }
+  .box li b { color: var(--ink); }
+  .take { margin-top: auto; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px;
+          font-size: 14.5px; line-height: 1.42; color: var(--ink); }
+  .take b { color: var(--accent); }
+  .big { display: flex; gap: 28px; align-items: baseline; }
+  .big div { font-size: 14px; color: var(--muted); }
+  .big b { display: block; font-size: 44px; font-weight: 800; color: var(--ink); line-height: 1.1; }
+  .bar { display: flex; height: 26px; border-radius: 6px; overflow: hidden; gap: 2px; }
+  .bar span { display: flex; align-items: center; padding-left: 8px; font-size: 12.5px; font-weight: 600; color: #fff; }
+  .w { background: #f47230; } .m { background: #257de0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint);
+       font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 6px 8px; border-bottom: 1px solid #eef0f4; vertical-align: top; line-height: 1.35; color: var(--muted); }
+  td:first-child { color: var(--ink); white-space: nowrap; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td code { font-weight: 600; }
+  footer { margin-top: auto; font-size: 11.5px; color: var(--faint); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- 1 · The label -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 6 · Pick the label · 1 of 3</div>
+  <h1>The label is <code>woman</code>: 1 if the new head is a woman, 0 if a man</h1>
+  <div class="sub">The label is the answer the model learns to predict. One row = one new head, non-acting, who started in 1985 or later</div>
+  <div class="two">
+    <div class="box">
+      <h2>How many of each</h2>
+      <div class="big"><div><b>383</b>rows</div><div><b>82</b>women (1)</div><div><b>301</b>men (0)</div></div>
+      <div class="bar"><span class="w" style="width:21.4%">21%</span><span class="m" style="width:78.6%">79%</span></div>
+      <table>
+        <tr><th>Period</th><th class="n">Heads</th><th class="n">Women</th><th class="n">% women</th></tr>
+        <tr><td>1985–1999</td><td class="n">131</td><td class="n">12</td><td class="n">9%</td></tr>
+        <tr><td>2000–2009</td><td class="n">96</td><td class="n">15</td><td class="n">16%</td></tr>
+        <tr><td>2010–2026</td><td class="n">156</td><td class="n">55</td><td class="n">35%</td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h2>What this means</h2>
+      <ul>
+        <li><b>The label is unbalanced:</b> about 1 woman for every 4 men.</li>
+        <li><b>So "accuracy" is a trap.</b> A model that always says "man" is right 78.6% of the time, and it has learned nothing.</li>
+        <li>We will judge models by how well they <b>rank</b> heads (are the women given higher chances than the men?) and by whether their chances are <b>honest</b> (when the model says 30%, about 30% are women).</li>
+        <li>Two-thirds of the women (55 of 82) started in 2010 or later.</li>
+      </ul>
+      <div class="take"><b>Step 7 (baseline)</b> starts from exactly this: what score do "always man" and "time only" get?</div>
+    </div>
+  </div>
+  <footer><span>Table: data/clean/model_rows.csv · made by scripts/step06_label.py</span><span>Label = <code>woman</code> column of heads.csv</span></footer>
+</div></div>
+
+<!-- 2 · Inputs vs left out -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 6 · Pick the label · 2 of 3</div>
+  <h1>Inputs must be known <i>before</i> the head is chosen</h1>
+  <div class="sub">If an input carries information from after the choice, the model "cheats" (this is called leakage) and looks better than it really is</div>
+  <div class="two">
+    <div class="box">
+      <h2>13 candidate inputs: all known beforehand</h2>
+      <table>
+        <tr><th>Input</th><th>Why it's allowed</th></tr>
+        <tr><td><code>start</code></td><td>the year of the choice itself</td></tr>
+        <tr><td><code>selection</code>, <code>org_type</code></td><td>rules of the organization, fixed in advance</td></tr>
+        <tr><td><code>prev_woman</code>, <code>ever_woman_before</code></td><td>only earlier heads (rebuilt from scratch and checked)</td></tr>
+        <tr><td><code>region</code></td><td>the head's country group</td></tr>
+        <tr><td>7 home-country columns</td><td>all from the year <b>before</b> the start (checked: <code>year_before = start − 1</code> in every row)</td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h2>Left out, and why</h2>
+      <table>
+        <tr><th>Column</th><th>Reason</th></tr>
+        <tr><td><code>end</code></td><td>known only after the term: it would leak the future</td></tr>
+        <tr><td><code>acting</code></td><td>used to pick the rows; always False here</td></tr>
+        <tr><td><code>name</code>, <code>position</code>,<br><code>org_name</code>, <code>chief_no</code></td><td>they name or count a row, they don't explain it</td></tr>
+        <tr><td><code>nationality</code>, <code>iso3</code>,<br><code>state_then</code></td><td>103 countries for 383 rows: too many to learn from. Region and the home-country numbers stand in</td></tr>
+        <tr><td><code>year_before</code></td><td>always start − 1, so it repeats <code>start</code></td></tr>
+      </table>
+    </div>
+  </div>
+  <footer><span>Checks run in scripts/step06_label.py (the script stops if any fails)</span><span><code>org</code> and <code>name</code> are kept in model_rows.csv only to look rows up</span></footer>
+</div></div>
+
+<!-- 3 · What this means for later steps -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 6 · Pick the label · 3 of 3</div>
+  <h1>Three things about these rows that shape the next steps</h1>
+  <div class="sub">Found while building the model table</div>
+  <div class="three">
+    <div class="box">
+      <h2>1 · The same organization appears many times</h2>
+      <ul>
+        <li><b>62 organizations</b>, median 5 heads each.</li>
+        <li>UNGA has <b>41</b> rows (a new president every year), IPU 14, OCHA 12.</li>
+        <li>20 organizations had no woman head since 1985.</li>
+      </ul>
+      <div class="take"><b>Step 8:</b> the test set must hold whole organizations or later years, so the model can't just memorize an organization.</div>
+    </div>
+    <div class="box">
+      <h2>2 · Some inputs have gaps</h2>
+      <ul>
+        <li><b><code>women_mps_pct</code> is missing in 116 rows</b> (data starts 1997).</li>
+        <li>Others miss 2–16 rows each (<code>prev_woman</code> 16: first heads).</li>
+        <li>Rows with every input: <b>245</b>. Without women MPs: <b>346</b>.</li>
+      </ul>
+      <div class="take"><b>Step 9:</b> leave women MPs out of the main model (or test it on its own), so we keep about 90% of the rows.</div>
+    </div>
+    <div class="box">
+      <h2>3 · 82 women limits the model's size</h2>
+      <ul>
+        <li>A common rule: about <b>10 of the rarer answer per input</b>. 82 women → about <b>8 inputs</b>.</li>
+        <li>We have 13 candidates. <code>org_type</code> only splits the "elected" group of <code>selection</code> into three (financial, regional, UN), so we use one or the other.</li>
+      </ul>
+      <div class="take"><b>Step 9:</b> a small model (start year, selection, and a few home-country measures), fitted with a method made for small data (Firth logistic regression).</div>
+    </div>
+  </div>
+  <footer><span>Numbers: data/clean/step06_label.json</span><span>Next: step 7, the baseline</span></footer>
+</div></div>
+
+<script>
+  // Scale each fixed 1280 × 720 slide to the window width, keeping its shape.
+  function fit() {
+    const s = Math.min((window.innerWidth - 40) / 1280, 1.5);
+    document.querySelectorAll(".frame").forEach(f => {
+      f.style.width = 1280 * s + "px";
+      f.style.height = 720 * s + "px";
+      f.firstElementChild.style.transform = "scale(" + s + ")";
+    });
+  }
+  window.addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>

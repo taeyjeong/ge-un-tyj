@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 4 · Describe every column</title>
+<style>
+  /* 16:9 slides (1280 × 720 each), stacked and scaled to the window width. Built by scripts/step04_slides.py */
+  :root { --ink:#1d2433; --muted:#5d6677; --faint:#8a92a3; --line:#dde1e8; --paper:#fff; --bg:#eef0f4;
+          --accent:#3f51b5; --accent-soft:#eef0fb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); padding: 20px 0;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .frame { margin: 0 auto 20px; overflow: hidden; }
+  .slide { width: 1280px; height: 720px; background: var(--paper); transform-origin: top left;
+           padding: 32px 44px 22px; display: flex; flex-direction: column; gap: 12px;
+           box-shadow: 0 4px 24px rgba(20,30,60,.12); }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 27px; line-height: 1.2; }
+  .sub { font-size: 15px; color: var(--muted); margin-top: -4px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint);
+       font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: bottom; }
+  td { padding: 6px 8px; border-bottom: 1px solid #eef0f4; vertical-align: top; line-height: 1.35; }
+  td code { font-size: 14px; font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.v { color: var(--muted); font-size: 13.5px; max-width: 320px; }
+  td.ex { color: var(--muted); font-size: 13.5px; white-space: nowrap; }
+  .role { font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
+  .role.label { background: #fde7c4; color: #9a5b00; }
+  .role.feature { background: #e8f5ee; color: #1f7a4d; }
+  .role.filter { background: #fbe9ee; color: #a3324e; }
+  .role.id { background: #f3f4f7; color: var(--muted); }
+  .role.helper { background: var(--accent-soft); color: var(--accent); }
+  tr.label td { background: #fffaf2; }
+  .two { flex: 1; display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; min-height: 0; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .box h2 { font-size: 19px; }
+  .roles td { font-size: 14.5px; padding: 10px 8px; }
+  .roles td.big { font-size: 26px; font-weight: 800; color: var(--ink); }
+  .box ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .box li { font-size: 15.5px; line-height: 1.42; color: var(--muted); }
+  .box li::before { content: "• "; color: var(--accent); }
+  .box li b { color: var(--ink); }
+  footer { margin-top: auto; font-size: 11.5px; color: var(--faint); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 4 · Describe every column · 1 of 4</div>
+  <h1>The head: 11 columns cleaned from GWL Voices</h1>
+  <div class="sub">One row per head of an international organization · <code>data/clean/heads.csv</code></div>
+  <table><tr><th>Column</th><th>Role</th><th>Meaning</th><th>Values · or min / median / max</th><th class="n">Filled<br>all 639</th><th class="n">Filled<br>383 model rows</th><th>Example</th></tr><tr class="id"><td><code>org</code></td><td><span class="role id">id</span></td><td>Organization&#x27;s short name (acronym), e.g. IMF, WHO</td><td class="v">62 different values</td><td class="n">639</td><td class="n">383</td><td class="ex">IMF</td></tr><tr class="id"><td><code>org_name</code></td><td><span class="role id">id</span></td><td>Organization&#x27;s full name</td><td class="v">62 different values</td><td class="n">639</td><td class="n">383</td><td class="ex">International Monetary Fund</td></tr><tr class="id"><td><code>chief_no</code></td><td><span class="role id">id</span></td><td>Order of the head inside the organization: 1 = first head</td><td class="v">1 / 6 / 80</td><td class="n">639</td><td class="n">383</td><td class="ex">12</td></tr><tr class="id"><td><code>position</code></td><td><span class="role id">id</span></td><td>Job title, e.g. President, Director-General</td><td class="v">20 different values</td><td class="n">639</td><td class="n">383</td><td class="ex">Managing Director</td></tr><tr class="id"><td><code>name</code></td><td><span class="role id">id</span></td><td>Head&#x27;s name</td><td class="v">612 different values</td><td class="n">639</td><td class="n">383</td><td class="ex">Kristalina Georgieva</td></tr><tr class="helper"><td><code>nationality</code></td><td><span class="role helper">helper</span></td><td>Head&#x27;s country as GWL writes it (today&#x27;s country name)</td><td class="v">119 different values</td><td class="n">639</td><td class="n">383</td><td class="ex">Bulgaria</td></tr><tr class="feature"><td><code>region</code></td><td><span class="role feature">feature</span></td><td>UN regional group of the head&#x27;s country</td><td class="v">Western European and other States: 304 · Latin American and Caribbean States: 120 · Asia-Pacific States: 102 · African States: 88 · Eastern European States: 25</td><td class="n">639</td><td class="n">383</td><td class="ex">Eastern European States</td></tr><tr class="feature"><td><code>start</code></td><td><span class="role feature">feature</span></td><td>Year the head started. Also the time trend, and the 1985 cutoff</td><td class="v">1909 / 1994 / 2026</td><td class="n">639</td><td class="n">383</td><td class="ex">2019</td></tr><tr class="helper"><td><code>end</code></td><td><span class="role helper">helper</span></td><td>Year the head left. For heads in office now, the year their term is due to end (up to 2031). Empty if &#x27;Not found&#x27;</td><td class="v">1912 / 1999 / 2031</td><td class="n">623</td><td class="n">368</td><td class="ex">2029</td></tr><tr class="filter"><td><code>acting</code></td><td><span class="role filter">filter</span></td><td>True for the 22 acting heads, who are left out of the model</td><td class="v">1: 22 · 0: 617</td><td class="n">639</td><td class="n">383</td><td class="ex">False</td></tr><tr class="label"><td><code>woman</code></td><td><span class="role label">label</span></td><td>1 = the head is a woman, 0 = a man. What the model predicts</td><td class="v">1: 89 · 0: 550</td><td class="n">639</td><td class="n">383</td><td class="ex">1</td></tr></table>
+  <footer><span>Table: data/clean/step04_dictionary.csv · made by scripts/step04_dictionary.py</span>
+  <span>Example = Kristalina Georgieva, IMF, 2019 · 383 model rows = non-acting heads since 1985</span></footer>
+</div></div>
+
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 4 · Describe every column · 2 of 4</div>
+  <h1>Added in step 3: 7 columns</h1>
+  <div class="sub">Country codes, how the organization chooses its head, and the organization's history</div>
+  <table><tr><th>Column</th><th>Role</th><th>Meaning</th><th>Values · or min / median / max</th><th class="n">Filled<br>all 639</th><th class="n">Filled<br>383 model rows</th><th>Example</th></tr><tr class="feature"><td><code>org_type</code></td><td><span class="role feature">feature</span></td><td>Type of organization: un_appointed, un_elected, financial, regional_other, unga</td><td class="v">un_appointed: 240 · un_elected: 130 · financial: 108 · regional_other: 81 · unga: 80</td><td class="n">639</td><td class="n">383</td><td class="ex">financial</td></tr><tr class="feature"><td><code>selection</code></td><td><span class="role feature">feature</span></td><td>How the head is chosen: sg_appoints, members_elect, regional_rotation</td><td class="v">members_elect: 319 · sg_appoints: 240 · regional_rotation: 80</td><td class="n">639</td><td class="n">383</td><td class="ex">members_elect</td></tr><tr class="helper"><td><code>iso3</code></td><td><span class="role helper">helper</span></td><td>Three-letter country code of the head&#x27;s country (today&#x27;s country)</td><td class="v">117 different values</td><td class="n">639</td><td class="n">383</td><td class="ex">BGR</td></tr><tr class="helper"><td><code>state_then</code></td><td><span class="role helper">helper</span></td><td>Country code of the state that existed the year before, if different (DDR = East Germany)</td><td class="v">118 different values</td><td class="n">639</td><td class="n">383</td><td class="ex">BGR</td></tr><tr class="feature"><td><code>prev_woman</code></td><td><span class="role feature">feature</span></td><td>1 if the previous non-acting head was a woman; empty for the first head</td><td class="v">1: 60 · 0: 516</td><td class="n">576</td><td class="n">367</td><td class="ex">1</td></tr><tr class="feature"><td><code>ever_woman_before</code></td><td><span class="role feature">feature</span></td><td>1 if any earlier head (acting included) was a woman</td><td class="v">1: 188 · 0: 451</td><td class="n">639</td><td class="n">383</td><td class="ex">1</td></tr><tr class="helper"><td><code>year_before</code></td><td><span class="role helper">helper</span></td><td>start - 1: the year the home-country values come from</td><td class="v">1908 / 1993 / 2025</td><td class="n">639</td><td class="n">383</td><td class="ex">2018</td></tr></table>
+  <footer><span>Table: data/clean/step04_dictionary.csv · made by scripts/step04_dictionary.py</span>
+  <span>Example = Kristalina Georgieva, IMF, 2019 · 383 model rows = non-acting heads since 1985</span></footer>
+</div></div>
+
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 4 · Describe every column · 3 of 4</div>
+  <h1>The leader's home country, the year before the head started: 7 columns</h1>
+  <div class="sub">From OWID, WhoGov, the World Bank, WBL and V-Dem, joined by country code and year</div>
+  <table><tr><th>Column</th><th>Role</th><th>Meaning</th><th>Values · or min / median / max</th><th class="n">Filled<br>all 639</th><th class="n">Filled<br>383 model rows</th><th>Example</th></tr><tr class="feature"><td><code>woman_chief_exec</code></td><td><span class="role feature">feature</span></td><td>1 if a woman led the country (head of state or government, whichever is stronger) (OWID)</td><td class="v">1: 38 · 0: 587</td><td class="n">625</td><td class="n">376</td><td class="ex">0</td></tr><tr class="feature"><td><code>women_ministers_pct</code></td><td><span class="role feature">feature</span></td><td>Women&#x27;s share of cabinet ministers, % (WhoGov)</td><td class="v">0 / 11.5 / 57.1</td><td class="n">522</td><td class="n">377</td><td class="ex">23.5</td></tr><tr class="feature"><td><code>woman_foreign_minister</code></td><td><span class="role feature">feature</span></td><td>1 if a foreign minister that year was a woman (WhoGov)</td><td class="v">1: 59 · 0: 461</td><td class="n">520</td><td class="n">376</td><td class="ex">1</td></tr><tr class="feature"><td><code>women_mps_pct</code></td><td><span class="role feature">feature</span></td><td>Women&#x27;s share of seats in parliament, % (World Bank, from 1997)</td><td class="v">0 / 19.3 / 48.8</td><td class="n">282</td><td class="n">267</td><td class="ex">23.8</td></tr><tr class="feature"><td><code>wbl_score</code></td><td><span class="role feature">feature</span></td><td>Legal equality for women, 1-100 (World Bank WBL, 1970-2023)</td><td class="v">17.5 / 73.1 / 100</td><td class="n">483</td><td class="n">372</td><td class="ex">90.6</td></tr><tr class="feature"><td><code>democracy</code></td><td><span class="role feature">feature</span></td><td>Electoral democracy, 0-1 (V-Dem v2x_polyarchy)</td><td class="v">0.013 / 0.764 / 0.921</td><td class="n">633</td><td class="n">378</td><td class="ex">0.612</td></tr><tr class="feature"><td><code>gdp_pc</code></td><td><span class="role feature">feature</span></td><td>GDP per person, current US$ (World Bank). Very low early values for some countries, e.g. Myanmar 1960 = $25</td><td class="v">25 / 7,887 / 120,000</td><td class="n">546</td><td class="n">381</td><td class="ex">9,849.9</td></tr></table>
+  <footer><span>Table: data/clean/step04_dictionary.csv · made by scripts/step04_dictionary.py</span>
+  <span>Example = Kristalina Georgieva, IMF, 2019 · 383 model rows = non-acting heads since 1985</span></footer>
+</div></div>
+
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 4 · Describe every column · 4 of 4</div>
+  <h1>Summary: what each column is for</h1>
+  <div class="sub">25 columns · 1 label · 13 candidate features</div>
+  <div class="two"><div class="box"><h2>Roles</h2><table class="roles"><tr><td><span class="role label">label</span></td><td class="n big">1</td><td>what the model predicts</td><td><code>woman</code></td></tr><tr><td><span class="role feature">feature</span></td><td class="n big">13</td><td>a candidate input for the model</td><td><code>org_type</code>, <code>selection</code>, <code>region</code>, <code>start</code>, <code>prev_woman</code>, <code>ever_woman_before</code>, <code>woman_chief_exec</code>, <code>women_ministers_pct</code>, <code>woman_foreign_minister</code>, <code>women_mps_pct</code>, <code>wbl_score</code>, <code>democracy</code>, <code>gdp_pc</code></td></tr><tr><td><span class="role filter">filter</span></td><td class="n big">1</td><td>decides which rows the model uses</td><td><code>acting</code></td></tr><tr><td><span class="role id">id</span></td><td class="n big">5</td><td>names the row</td><td><code>org</code>, <code>org_name</code>, <code>chief_no</code>, <code>position</code>, <code>name</code></td></tr><tr><td><span class="role helper">helper</span></td><td class="n big">5</td><td>used to build other columns</td><td><code>nationality</code>, <code>iso3</code>, <code>state_then</code>, <code>end</code>, <code>year_before</code></td></tr></table></div><div class="box"><h2>Things to know before exploring</h2>
+<ul>
+  <li><b><code>women_mps_pct</code> is the emptiest feature:</b> 267 of 383 model rows, because the World Bank series starts in 1997.</li>
+  <li><b><code>prev_woman</code> is empty for each organization's first head</b> (367 of 383 filled). Nobody came before them.</li>
+  <li><b><code>end</code> can be in the future:</b> for heads in office now, GWL gives the year their term is due to end (up to 2031).</li>
+  <li><b><code>gdp_pc</code> has very low early values</b> for some countries (Myanmar 1960 = US$25) and a very wide spread, so it will likely need a log scale.</li>
+  <li><b><code>start</code> is both a feature and the filter:</b> it carries the time trend, and the model uses heads from 1985 on.</li>
+  <li><b>Three text features</b> (<code>org_type</code>, <code>selection</code>, <code>region</code>) will need turning into numbers before modelling.</li>
+</ul></div></div>
+  <footer><span>Table: data/clean/step04_dictionary.csv · made by scripts/step04_dictionary.py</span>
+  <span>Example = Kristalina Georgieva, IMF, 2019 · 383 model rows = non-acting heads since 1985</span></footer>
+</div></div>
+<script>
+  // Scale each fixed 1280 × 720 slide to the window width, keeping its shape.
+  function fit() {
+    const s = Math.min((window.innerWidth - 40) / 1280, 1.5);
+    document.querySelectorAll(".frame").forEach(f => {
+      f.style.width = 1280 * s + "px";
+      f.style.height = 720 * s + "px";
+      f.firstElementChild.style.transform = "scale(" + s + ")";
+    });
+  }
+  window.addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>

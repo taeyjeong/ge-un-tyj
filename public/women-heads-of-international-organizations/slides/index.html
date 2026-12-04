@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slides · Women heads of international organizations</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5d6677; --faint:#8a92a3; --line:#dde1e8; --paper:#fff; --bg:#eef0f4;
+          --accent:#3f51b5; --accent-soft:#eef0fb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); padding: 40px 20px;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; background: var(--paper); border-radius: 12px; padding: 36px 44px;
+         box-shadow: 0 4px 24px rgba(20,30,60,.12); }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 26px; line-height: 1.25; margin: 8px 0 6px; }
+  .sub { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+  ol { list-style: none; display: flex; flex-direction: column; }
+  li a { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: baseline; padding: 11px 6px;
+         border-bottom: 1px solid #eef0f4; color: var(--ink); text-decoration: none; }
+  li a:hover { background: var(--accent-soft); }
+  .n { font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .t { font-weight: 600; } .d { color: var(--muted); font-size: 14px; display: block; font-weight: 400; margin-top: 2px; }
+  .c { color: var(--faint); font-size: 13px; white-space: nowrap; }
+  footer { margin-top: 22px; color: var(--faint); font-size: 13px; line-height: 1.5; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Slides</div>
+  <h1>When an international organization chooses a new head, what makes it more likely to choose a woman?</h1>
+  <div class="sub">One deck per step. The answer in two slides: step 12.</div>
+  <ol>
+    <li><a href="step01_question.html"><span class="n">1</span><span class="t">The starting question<span class="d">13 questions to check before building anything</span></span><span class="c">1 slide</span></a></li>
+    <li><a href="step02_data.html"><span class="n">2</span><span class="t">The data<span class="d">GWL Voices heads file and six home-country sources</span></span><span class="c">4 slides</span></a></li>
+    <li><a href="step03_clean.html"><span class="n">3</span><span class="t">Clean and merge<span class="d">639 heads in, 639 out; how each organization chooses its head</span></span><span class="c">4 slides</span></a></li>
+    <li><a href="step04_dictionary.html"><span class="n">4</span><span class="t">Data dictionary<span class="d">Every column of heads.csv</span></span><span class="c">4 slides</span></a></li>
+    <li><a href="step05_explore.html"><span class="n">5</span><span class="t">Explore<span class="d">Time and selection stand out; home-country measures are tangled with time</span></span><span class="c">7 slides</span></a></li>
+    <li><a href="step06_label.html"><span class="n">6</span><span class="t">Pick the label<span class="d">383 heads from 1985, 82 women; accuracy is a trap</span></span><span class="c">3 slides</span></a></li>
+    <li><a href="step07_baseline.html"><span class="n">7</span><span class="t">Simple baseline to beat<span class="d">Time + selection: AUC 0.69 on unseen years</span></span><span class="c">3 slides</span></a></li>
+    <li><a href="step08_split.html"><span class="n">8</span><span class="t">Split the data by time<span class="d">Learn 1985–2014, test 2015–2026; five leakage checks</span></span><span class="c">3 slides</span></a></li>
+    <li><a href="step09_model.html"><span class="n">9</span><span class="t">Build the model<span class="d">Firth regression; no extra input passed the test</span></span><span class="c">3 slides</span></a></li>
+    <li><a href="step10_test.html"><span class="n">10</span><span class="t">Test on unseen years<span class="d">AUC 0.69; chances run low, most for elected heads</span></span><span class="c">3 slides</span></a></li>
+    <li><a href="step11_interpret.html"><span class="n">11</span><span class="t">Interpret the results<span class="d">Time and selection hold; only women MPs survives; limits</span></span><span class="c">4 slides</span></a></li>
+    <li><a href="step12_report.html"><span class="n">12</span><span class="t">Write it up<span class="d">The answer, and how to rebuild it</span></span><span class="c">2 slides</span></a></li>
+  </ol>
+  <footer>Full write-up: <code>REPORT.md</code> · walkthrough with code: <code>analysis.ipynb</code> · every number from <code>data/clean/step*.json</code></footer>
+</main>
+</body>
+</html>

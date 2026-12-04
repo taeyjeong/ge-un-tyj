@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 1 · The starting question</title>
+<style>
+  /* One 16:9 slide (1280 × 720), scaled to fit any window. */
+  :root {
+    --ink: #1d2433;
+    --muted: #5d6677;
+    --line: #dde1e8;
+    --paper: #ffffff;
+    --bg: #eef0f4;
+    --accent: #3f51b5;
+    --accent-soft: #eef0fb;
+    --caution: #9a5b00;
+    --caution-soft: #fff6e8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink); overflow: hidden;
+  }
+  .slide {
+    width: 1280px; height: 720px; flex: none;
+    background: var(--paper); padding: 36px 48px 26px;
+    display: flex; flex-direction: column; gap: 16px;
+    box-shadow: 0 4px 24px rgba(20, 30, 60, .12);
+    transform-origin: center center;
+  }
+  .kicker { font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .question {
+    font-size: 31px; line-height: 1.25; font-weight: 700; max-width: 1150px;
+    padding-left: 18px; border-left: 5px solid var(--accent);
+  }
+  .grid { min-height: 0;
+    flex: 1; display: grid; gap: 14px;
+    grid-template-columns: 1fr 1fr 1.35fr;
+    grid-template-rows: auto 1fr;
+  }
+  .group { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .group h2 {
+    font-size: 16px; font-weight: 700; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 6px;
+    background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 800;
+  }
+  .note { font-weight: 400; color: var(--muted); font-size: 14px; }
+  ol { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  li { display: grid; grid-template-columns: 30px 1fr; font-size: 15.5px; line-height: 1.34; }
+  li .n { font-weight: 700; color: var(--accent); }
+  ul.sub { list-style: none; margin-top: 5px; display: flex; flex-direction: column; gap: 2px; }
+  ul.sub li { display: block; font-size: 14px; color: var(--muted); }
+  ul.sub li::before { content: "• "; color: var(--accent); }
+  .a { grid-column: 1; grid-row: 1; }
+  .b { grid-column: 2; grid-row: 1; }
+  .d { grid-column: 1 / span 2; grid-row: 2; }
+  .c { grid-column: 3; grid-row: 1 / span 2; }
+  .e { background: var(--caution-soft); border-color: #f0d9b5; }
+  .e .badge { background: #fde7c4; color: var(--caution); }
+  .e li .n { color: var(--caution); }
+  .row2 { grid-column: 1 / span 2; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  footer { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div class="kicker">Step 1 · The starting question</div>
+  <div class="question">When an international organization chooses a new head, what makes it more likely to choose a woman?</div>
+
+  <div class="grid">
+    <section class="group a">
+      <h2><span class="badge">A</span>Is the outcome usable?</h2>
+      <ol>
+        <li><span class="n">1</span><span>After cleaning, how many new heads are there, and how many are women?</span></li>
+        <li><span class="n">2</span><span>What do we do with the 22 acting heads?</span></li>
+        <li><span class="n">3</span><span>Does a person who serves two terms in a row count as one choice or two?</span></li>
+      </ol>
+    </section>
+
+    <section class="group b">
+      <h2><span class="badge">B</span>Does it change enough to study?</h2>
+      <ol>
+        <li><span class="n">4</span><span>How has the share of women heads changed by decade?</span></li>
+        <li><span class="n">5</span><span>How many of the 62 organizations have ever had a woman head, and when was each one's first?</span></li>
+      </ol>
+    </section>
+
+    <section class="group c">
+      <h2><span class="badge">C</span>Is there a signal? <span class="note">Quick looks, not a model</span></h2>
+      <ol>
+        <li><span class="n">6</span><span><b>The organization's own history:</b> was the previous head a woman? Has the organization ever had one?</span></li>
+        <li><span class="n">7</span><span><b>Time:</b> are later appointments more likely to go to women?</span></li>
+        <li><span class="n">8</span><span><b>Type of organization:</b> do UN agencies, banks and the IMF, and regional bodies differ?</span></li>
+        <li><span class="n">9</span><span><b>The leader's home country,</b> in the year before the head starts:
+          <ul class="sub">
+            <li>A woman head of state or government (OWID)</li>
+            <li>Women ministers or a woman foreign minister (WhoGov)</li>
+            <li>Women in parliament (World Bank)</li>
+            <li>Legal equality (WBL)</li>
+            <li>Democracy (V-Dem)</li>
+            <li>GDP per person (World Bank)</li>
+          </ul>
+        </span></li>
+        <li><span class="n">10</span><span><b>Region:</b> do heads from some UN regions turn out to be women more often?</span></li>
+      </ol>
+    </section>
+
+    <div class="row2">
+      <section class="group">
+        <h2><span class="badge">D</span>Does the data fit together?</h2>
+        <ol>
+          <li><span class="n">11</span><span>Can every nationality be matched to a country code? Old names like the USSR and Yugoslavia will need care.</span></li>
+          <li><span class="n">12</span><span>How many heads lose each home-country measure because it starts late? WhoGov starts in 1963, WBL in 1970, women MPs in 1997 and women ministers in 2005.</span></li>
+        </ol>
+      </section>
+      <section class="group e">
+        <h2><span class="badge">E</span>A caution</h2>
+        <ol>
+          <li><span class="n">13</span><span>The home-country measures describe the leader's own country, but member states make the choice. So the results show which countries women heads come from, not why member states choose them.</span></li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <span>Data: GWL Voices (heads of 62 international organizations) · OWID · WhoGov · World Bank · WBL · V-Dem</span>
+    <span>One row = one new head · label = woman (yes / no)</span>
+  </footer>
+</div>
+<script>
+  // Scale the fixed 1280 × 720 slide to fit the window, keeping its shape.
+  function fit() {
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    document.getElementById("slide").style.transform = "scale(" + s + ")";
+  }
+  window.addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>

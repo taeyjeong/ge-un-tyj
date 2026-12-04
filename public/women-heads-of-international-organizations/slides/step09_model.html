@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 9 · Build the model</title>
+<style>
+  /* 16:9 slides (1280 × 720 each), stacked and scaled to the window width.
+     Charts and numbers from scripts/step09_model.py (figures/step09_*.png, data/clean/step09_model.json). */
+  :root { --ink:#1d2433; --muted:#5d6677; --faint:#8a92a3; --line:#dde1e8; --paper:#fff; --bg:#eef0f4;
+          --accent:#3f51b5; --accent-soft:#eef0fb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); padding: 20px 0;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .frame { margin: 0 auto 20px; overflow: hidden; }
+  .slide { width: 1280px; height: 720px; background: var(--paper); transform-origin: top left;
+           padding: 32px 44px 22px; display: flex; flex-direction: column; gap: 12px;
+           box-shadow: 0 4px 24px rgba(20,30,60,.12); }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 27px; line-height: 1.2; }
+  .sub { font-size: 15px; color: var(--muted); margin-top: -4px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+  .two { flex: 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; min-height: 0; }
+  .body { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; min-height: 0; }
+  .chart { display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .chart img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .box h2 { font-size: 17px; }
+  .box ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .box li { font-size: 15px; line-height: 1.42; color: var(--muted); }
+  .box li::before { content: "• "; color: var(--accent); }
+  .box li b { color: var(--ink); }
+  .take { margin-top: auto; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px;
+          font-size: 14.5px; line-height: 1.42; color: var(--ink); }
+  .take b { color: var(--accent); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint);
+       font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 6px 8px; border-bottom: 1px solid #eef0f4; vertical-align: top; line-height: 1.35; color: var(--muted); }
+  td:first-child { color: var(--ink); white-space: nowrap; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.best td { background: #e8f8f3; color: var(--ink); font-weight: 600; }
+  .body.wide { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .row .box li { font-size: 14px; }
+  footer { margin-top: auto; font-size: 11.5px; color: var(--faint); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Method and tests -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 9 · Build the model · 1 of 3</div>
+  <h1>Start from time + selection, then test each extra input on years the model hasn't seen</h1>
+  <div class="sub">Only the 274 training heads (1985–2014) are used. The 2015+ test heads are not read by this step</div>
+  <div class="two">
+    <div class="box">
+      <h2>The model: Firth logistic regression</h2>
+      <ul>
+        <li><b>Why Firth:</b> with only 40 women, and 1 woman among 30 rotation heads, ordinary logistic regression gives inflated, shaky estimates. Firth's correction pulls them toward zero just enough.</li>
+        <li><b>Base:</b> start year + <code>selection</code>, step 7's bar to beat. That is 3 numbers to learn.</li>
+        <li><b>Room for about 1 more:</b> 40 women ≈ 4 inputs (step 8). Each candidate adds <b>one</b> input to the base.</li>
+        <li><b>8 candidates:</b> women ministers, legal equality (WBL), woman leader, woman foreign minister, previous head a woman, ever a woman head. Democracy and GDP are checks: step 5 found them flat.</li>
+        <li>Gaps are filled with the median of the fit rows only. A first head has no previous head, so a missing <code>prev_woman</code> becomes 0.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>The tests (step 8's folds)</h2>
+      <table>
+        <tr><th>Fold</th><th>Fit on</th><th>Predict</th><th class="n">Heads</th><th class="n">Women</th></tr>
+        <tr><td>1</td><td>1985–2004</td><td>2005–09</td><td class="n">55</td><td class="n">11</td></tr>
+        <tr><td>2</td><td>1985–2009</td><td>2010–14</td><td class="n">47</td><td class="n">13</td></tr>
+        <tr><td>Both</td><td></td><td></td><td class="n">102</td><td class="n">24</td></tr>
+      </table>
+      <ul>
+        <li>Each candidate is scored on the same 102 heads as the base: log loss, Brier and AUC.</li>
+        <li><b>2,000 paired resamples</b> show how often the candidate beats the base, and not just by luck of these rows.</li>
+      </ul>
+      <div class="take"><b>Keep rule, fixed before the results:</b> an input stays only if it lowers log loss <b>and</b> raises AUC compared with the base, and has the lower log loss in at least <b>80%</b> of resamples.</div>
+    </div>
+  </div>
+  <footer><span>Made by scripts/step09_model.py · Firth code checked against ordinary logistic regression</span><span>Rows: data/clean/model_rows.csv + split.csv</span></footer>
+</div></div>
+
+<!-- 2 · Test results -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 9 · Build the model · 2 of 3</div>
+  <h1>No extra input passed the test. The model stays at start year + selection</h1>
+  <div class="sub">Scores on the 102 heads in the two folds (2005–2014), each predicted only from earlier years · dashed line = base</div>
+  <div class="body wide">
+    <div class="chart"><img src="../figures/step09_1_candidates.png" alt="Log loss and AUC of the base model and each candidate on the pooled validation folds"></div>
+    <div class="row">
+      <div class="box">
+        <h2>Closest calls</h2>
+        <ul>
+          <li><b>Woman leads home country:</b> lowest log loss (−0.013, better in 77% of resamples), but AUC <b>falls</b> to 0.68.</li>
+          <li><b>Ever a woman head:</b> better in 88% of resamples, but AUC also falls.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h2>Mixed or worse</h2>
+        <ul>
+          <li><b>WBL</b> lifts AUC to 0.71 but worsens log loss.</li>
+          <li><b>Women ministers</b> changes nothing (0.540 → 0.540).</li>
+          <li><b>Democracy</b> is worst, as step 5 suggested.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h2>What this means</h2>
+        <ul>
+          <li>Once time and selection are known, the home-country measures <b>don't help predict</b> who is chosen.</li>
+          <li>With 24 women to test on, small gains can't be told from luck.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step09_1_candidates.png · every prediction: data/clean/step09_folds.csv</span><span>Teal bars would mean "passed": none did</span></footer>
+</div></div>
+
+<!-- 3 · Final model -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 9 · Build the model · 3 of 3</div>
+  <h1>The final model: appointed heads have about 5.7× the odds; each decade, about 1.8×</h1>
+  <div class="sub">Refitted on all 274 training heads, then frozen. Dots = estimate, lines = 95% range</div>
+  <div class="body">
+    <div class="chart"><img src="../figures/step09_2_odds.png" alt="Odds ratios of the final model: start year, appointed by the Secretary-General, regional rotation"></div>
+    <div class="box">
+      <h2>Reading the model</h2>
+      <ul>
+        <li><b>Start year:</b> each 10 years multiplies the odds of a woman by <b>1.84</b> (1.17–2.89).</li>
+        <li><b>Appointed by the Secretary-General</b> vs elected by members: <b>×5.7</b> (2.4–13.3). The clearest effect.</li>
+        <li><b>Regional rotation</b> (UNGA): ×0.79, but the range (0.13–4.95) is too wide to say anything. There was 1 woman in 30 heads. Firth pulled this estimate from −0.55 to −0.23 on the log-odds scale.</li>
+        <li><b>A warning for step 10:</b> on the folds, the model's average chance was 15%, but 24% were women. Expect its chances to run low on 2015+ too.</li>
+      </ul>
+      <div class="take"><b>Frozen</b> in <code>step09_model.json</code>: inputs, coding, coefficients. Step 10 applies it, unchanged, to the 109 test heads once. "Doesn't help predict" is not "no link": step 11 asks that question.</div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step09_2_odds.png · made by scripts/step09_model.py</span><span>Next: step 10, test on unseen years</span></footer>
+</div></div>
+
+<script>
+  // Scale each fixed 1280 × 720 slide to the window width, keeping its shape.
+  function fit() {
+    const s = Math.min((window.innerWidth - 40) / 1280, 1.5);
+    document.querySelectorAll(".frame").forEach(f => {
+      f.style.width = 1280 * s + "px";
+      f.style.height = 720 * s + "px";
+      f.firstElementChild.style.transform = "scale(" + s + ")";
+    });
+  }
+  window.addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>

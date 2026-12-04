@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 10 · Test on unseen years</title>
+<style>
+  /* 16:9 slides (1280 × 720 each), stacked and scaled to the window width.
+     Charts and numbers from scripts/step10_test.py (figures/step10_*.png, data/clean/step10_test.json). */
+  :root { --ink:#1d2433; --muted:#5d6677; --faint:#8a92a3; --line:#dde1e8; --paper:#fff; --bg:#eef0f4;
+          --accent:#3f51b5; --accent-soft:#eef0fb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); padding: 20px 0;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .frame { margin: 0 auto 20px; overflow: hidden; }
+  .slide { width: 1280px; height: 720px; background: var(--paper); transform-origin: top left;
+           padding: 32px 44px 22px; display: flex; flex-direction: column; gap: 12px;
+           box-shadow: 0 4px 24px rgba(20,30,60,.12); }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 27px; line-height: 1.2; }
+  .sub { font-size: 15px; color: var(--muted); margin-top: -4px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+  .two { flex: 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; min-height: 0; }
+  .body { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; min-height: 0; }
+  .chart { display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .chart img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .box h2 { font-size: 17px; }
+  .box ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .box li { font-size: 15px; line-height: 1.42; color: var(--muted); }
+  .box li::before { content: "• "; color: var(--accent); }
+  .box li b { color: var(--ink); }
+  .take { margin-top: auto; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px;
+          font-size: 14.5px; line-height: 1.42; color: var(--ink); }
+  .take b { color: var(--accent); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint);
+       font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 6px 8px; border-bottom: 1px solid #eef0f4; vertical-align: top; line-height: 1.35; color: var(--muted); }
+  td:first-child { color: var(--ink); white-space: nowrap; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.best td { background: #e8f8f3; color: var(--ink); font-weight: 600; }
+  .body.wide { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .row .box li { font-size: 14px; }
+  footer { margin-top: auto; font-size: 11.5px; color: var(--faint); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Score -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 10 · Test on unseen years · 1 of 3</div>
+  <h1>On heads it never saw, the model ranks a woman above a man 69% of the time</h1>
+  <div class="sub">The frozen step 9 model, applied unchanged to the 109 heads chosen in 2015–2026 (42 women). Every rule was fitted on 1985–2014 only</div>
+  <div class="body">
+    <div class="chart"><img src="../figures/step10_1_vs_baselines.png" alt="AUC and Brier of the final model and step 7's baselines on 2015 to 2026"></div>
+    <div class="box">
+      <h2>The final, honest score</h2>
+      <table>
+        <tr><th>Rule</th><th class="n">AUC</th><th class="n">Brier</th></tr>
+        <tr><td>Always man</td><td class="n">0.50</td><td class="n">0.294</td></tr>
+        <tr><td>Time only</td><td class="n">0.53</td><td class="n">0.239</td></tr>
+        <tr><td>Selection only</td><td class="n">0.66</td><td class="n">0.276</td></tr>
+        <tr><td>Time + selection (step 7)</td><td class="n">0.69</td><td class="n">0.220</td></tr>
+        <tr class="best"><td>Final model (step 9)</td><td class="n">0.69</td><td class="n">0.219</td></tr>
+      </table>
+      <ul>
+        <li><b>AUC 0.69</b>, 95% range 0.58–0.79. Clearly better than a coin flip.</li>
+        <li><b>It beats the simpler rules:</b> lower Brier than "always man" and "selection only" in every one of 2,000 resamples, and than "time only" in 88%.</li>
+        <li><b>It ties time + selection.</b> Same two inputs, different fitting method, because step 9 kept no extra input.</li>
+      </ul>
+      <div class="take"><b>Scored once.</b> The script reads the frozen model, checks it, and refits nothing.</div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step10_1_vs_baselines.png · made by scripts/step10_test.py</span><span>Numbers: data/clean/step10_test.json</span></footer>
+</div></div>
+
+<!-- 2 · Calibration -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 10 · Test on unseen years · 2 of 3</div>
+  <h1>The ranking holds, but the chances run low, most of all for elected heads</h1>
+  <div class="sub">The model's average chance (purple) against the actual share of women (black), group by group</div>
+  <div class="body wide">
+    <div class="chart"><img src="../figures/step10_2_calibration.png" alt="Predicted versus actual share of women by selection, period and the model's chance"></div>
+    <div class="row">
+      <div class="box">
+        <h2>Ranking holds</h2>
+        <ul>
+          <li>Heads the model rated most likely: <b>59%</b> women. Least likely: <b>19%</b>.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h2>Level too low</h2>
+        <ul>
+          <li><b>32% predicted vs 39% actual</b>, as step 9 warned. Women's share rose faster than the 1985–2014 trend.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h2>Elected heads most</h2>
+        <ul>
+          <li>Elected: <b>17% vs 27%</b>. Appointed: 52% vs 55%. Elected organizations caught up faster than expected.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer><span>Chart: figures/step10_2_calibration.png · made by scripts/step10_test.py</span><span>Each test head's chance: data/clean/step10_predictions.csv</span></footer>
+</div></div>
+
+<!-- 3 · Meaning -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 10 · Test on unseen years · 3 of 3</div>
+  <h1>All the predictive power comes from when, and how the head is chosen</h1>
+  <div class="sub">What the test says, and what it doesn't</div>
+  <div class="two">
+    <div class="box">
+      <h2>What the test says</h2>
+      <ul>
+        <li>Knowing only the <b>start year</b> and <b>how the head is chosen</b>, you can rank the next heads well above chance (AUC 0.69).</li>
+        <li>The home-country measures and the organization's history <b>added nothing to prediction</b> (step 9).</li>
+        <li><b>Most of the remaining error is ranking, not level.</b> As a check only (it uses the test answers, so it isn't a score), raising every chance to the right overall level would move Brier just 0.219 → 0.215.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>What it doesn't say</h2>
+      <ul>
+        <li><b>"Doesn't help predict" is not "no link".</b> A measure can be linked to women heads and still add nothing once time and selection are known. Step 11 asks that question.</li>
+        <li><b>109 heads is a small test:</b> the AUC range is 0.58–0.79.</li>
+        <li>Chances that run low could keep running low if the trend keeps speeding up.</li>
+      </ul>
+      <div class="take"><b>Next, step 11:</b> what is linked to choosing a woman, using all 383 heads?</div>
+    </div>
+  </div>
+  <footer><span>Numbers: data/clean/step10_test.json · made by scripts/step10_test.py</span><span>Next: step 11, interpret the results</span></footer>
+</div></div>
+
+<script>
+  // Scale each fixed 1280 × 720 slide to the window width, keeping its shape.
+  function fit() {
+    const s = Math.min((window.innerWidth - 40) / 1280, 1.5);
+    document.querySelectorAll(".frame").forEach(f => {
+      f.style.width = 1280 * s + "px";
+      f.style.height = 720 * s + "px";
+      f.firstElementChild.style.transform = "scale(" + s + ")";
+    });
+  }
+  window.addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>

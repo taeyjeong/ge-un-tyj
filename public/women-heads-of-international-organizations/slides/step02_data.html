@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 2 · The data</title>
+<style>
+  /* Four 16:9 slides (1280 × 720 each), stacked and scaled to the window width. */
+  :root {
+    --ink: #1d2433; --muted: #5d6677; --faint: #8a92a3; --line: #dde1e8;
+    --paper: #fff; --bg: #eef0f4;
+    --accent: #3f51b5; --accent-soft: #eef0fb;
+    --keep: #1f7a4d; --keep-soft: #e8f5ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink);
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         padding: 20px 0; }
+  .frame { margin: 0 auto 20px; overflow: hidden; }
+  .slide { width: 1280px; height: 720px; background: var(--paper); transform-origin: top left;
+           padding: 34px 44px 24px; display: flex; flex-direction: column; gap: 14px;
+           box-shadow: 0 4px 24px rgba(20, 30, 60, .12); }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 27px; line-height: 1.2; }
+  .sub { font-size: 15px; color: var(--muted); margin-top: -6px; }
+  .cards { flex: 1; display: grid; gap: 14px; min-height: 0; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px;
+          display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .card h2 { font-size: 21px; }
+  .meta { font-size: 14px; line-height: 1.35; color: var(--faint); margin-top: -4px; }
+  .label { font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .label.keep { color: var(--keep); }
+  .label.skip { color: var(--faint); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: 15px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 7px; border-radius: 5px; }
+  .keep-list .chip { background: var(--keep-soft); color: var(--keep); font-weight: 600; }
+  .keep-list .chip i { font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); font-style: normal; font-weight: 400; }
+  .skip-list { font-size: 15px; color: var(--muted); line-height: 1.45; }
+  .skip-list code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--faint); }
+  .why { font-size: 16px; line-height: 1.42; background: var(--accent-soft); border-radius: 7px; padding: 10px 12px; margin-top: auto; }
+  .why b { color: var(--accent); }
+  /* Main-file slide: one wide card */
+  .main-grid { grid-template-columns: 1.15fr 1fr; }
+  .main-grid .card { padding: 18px 20px; gap: 14px; }
+  .main-grid .label { font-size: 13px; }
+  .main-grid .why { font-size: 16px; padding: 12px 14px; }
+  .rows { display: flex; flex-direction: column; gap: 16px; }
+  .row { display: grid; grid-template-columns: 200px 1fr; gap: 12px; font-size: 17px; line-height: 1.38; align-items: baseline; }
+  .row code { font: 15px ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; color: var(--keep);
+              background: var(--keep-soft); padding: 2px 6px; border-radius: 5px; justify-self: start; }
+  .row.skip code { color: var(--faint); background: #f3f4f7; font-weight: 400; }
+  .row.skip { color: var(--muted); }
+  .three { grid-template-columns: repeat(3, 1fr); }
+  .four { grid-template-columns: repeat(4, 1fr); }
+  .unused { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; }
+  .unused .card h2 { font-size: 19px; }
+  .unused .why { background: #f6f7f9; }
+  .unused .why b { color: var(--muted); }
+  footer { font-size: 11.5px; color: var(--faint); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- ============================ Slide 1 · the main file ============================ -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 2 · The data · 1 of 4</div>
+  <h1>The main file: GWL Voices historical organizations data</h1>
+  <div class="sub"><code>historical-organizations-data.csv</code> · heads of 62 international organizations, 1909–2026 · 639 rows × 13 columns · one row = one head</div>
+  <div class="cards main-grid">
+    <div class="card">
+      <div class="label keep">Important · 7 columns</div>
+      <div class="rows">
+        <div class="row"><code>Chief Gender</code><span><b>The label:</b> F or M. This is what we predict.</span></div>
+        <div class="row"><code>Acronym</code><span>Which organization. Used to group the 62 into types (Q8) and to follow each one's history (Q5, Q6).</span></div>
+        <div class="row"><code>Chief Number</code><span>Order of heads inside an organization (1, 2, 3…). Gives the <b>previous head</b> (Q6).</span></div>
+        <div class="row"><code>Start</code><span>Year the head started. Gives time (Q4, Q7) and the year before, for home-country data (Q9).</span></div>
+        <div class="row"><code>Acting</code><span>"yes" for the 22 acting heads, who are left out (Q2).</span></div>
+        <div class="row"><code>Chief Nationality</code><span>Leader's home country. Matched to a country code to join every other dataset (Q9, Q11).</span></div>
+        <div class="row"><code>UN Region</code><span>Leader's UN region (Q10).</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label skip">Not important · 6 columns</div>
+      <div class="rows">
+        <div class="row skip"><code>Organization</code><span>Full name. <code>Acronym</code> does the same job.</span></div>
+        <div class="row skip"><code>Position</code><span>Job title (President, Director-General…).</span></div>
+        <div class="row skip"><code>Chief Name</code><span>Only for checking rows by eye.</span></div>
+        <div class="row skip"><code>End</code><span>Last year. 16 say "Not found", and start years are enough.</span></div>
+        <div class="row skip"><code>Source of Current Head</code><span>A web link.</span></div>
+        <div class="row skip"><code>Data Retrieval Date</code><span>When GWL Voices collected the row.</span></div>
+      </div>
+      <div class="why"><b>Why it's useful:</b> it's the only dataset that lists who has led each international organization, with their gender, home country and start year. Every row is one choice of a new head, which is exactly what the question is about.</div>
+    </div>
+  </div>
+  <footer><span>Source: GWL Voices, Women in Multilateralism (gwlvoices.org/data)</span><span>Q = question number on the step 1 slide</span></footer>
+</div></div>
+
+<!-- ======================= Slide 2 · women in power at home ======================= -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 2 · The data · 2 of 4</div>
+  <h1>The leader's home country: women in power</h1>
+  <div class="sub">Each value is taken from the year <b>before</b> the head starts, for the country in <code>Chief Nationality</code></div>
+  <div class="cards three">
+    <div class="card">
+      <h2>OWID women leaders</h2>
+      <div class="meta"><code>gender-of-chief-executive.csv</code> · 27,104 rows × 4 · country-year · 1789–2025</div>
+      <div class="keep-list"><div class="label keep">Important</div><div class="chips">
+        <span class="chip">Code <i>country</i></span><span class="chip">Year</span>
+        <span class="chip">Woman chief executive <i>Man / Woman</i></span></div></div>
+      <div class="skip-list"><div class="label skip">Not important</div><code>Entity</code> (country name; <code>Code</code> is used)</div>
+      <div class="why"><b>Why:</b> was the person running the leader's country a woman? The chief executive is the more powerful of the head of state and head of government (Q9).</div>
+    </div>
+    <div class="card">
+      <h2>WhoGov · every minister</h2>
+      <div class="meta"><code>whogov_within_v4.0.csv</code> · 272,402 rows × 32 · one row per person per year · 1963–2025</div>
+      <div class="keep-list"><div class="label keep">Important</div><div class="chips">
+        <span class="chip">country_isocode</span><span class="chip">year</span>
+        <span class="chip">gender</span><span class="chip">m_foreignaffairs <i>1 = foreign minister</i></span></div></div>
+      <div class="skip-list"><div class="label skip">Not important · 28</div>
+        <code>name</code>, <code>position</code>, <code>title</code>, <code>birthyear</code>, <code>deadyear</code>, <code>party</code> (+5 party columns), <code>core</code>, <code>minister</code>, <code>leader</code>, <code>classification</code>, <code>portfolio_1–4</code>, <code>prestige_1–4</code>, <code>m_finance</code>, <code>m_defense</code>, <code>m_agriculture</code>…</div>
+      <div class="why"><b>Why:</b> shows whether the foreign minister was a woman. Governments nominate their candidates for these jobs, often through the foreign ministry (Q9).</div>
+    </div>
+    <div class="card">
+      <h2>WhoGov · cabinet totals</h2>
+      <div class="meta"><code>whogov_crosssectional_v4.0.csv</code> · 9,495 rows × 43 · country-year · 1963–2025</div>
+      <div class="keep-list"><div class="label keep">Important</div><div class="chips">
+        <span class="chip">country_isocode</span><span class="chip">year</span>
+        <span class="chip">n_minister</span><span class="chip">n_female_minister</span></div></div>
+      <div class="skip-list"><div class="label skip">Not important · 39</div>
+        <code>leader</code>, <code>leader_party</code>, <code>n_total</code>, <code>n_core</code>, <code>n_female_core</code>, <code>retention_rate_*</code>, <code>age_*</code>, <code>n_militarytitle_*</code>, <code>party_share</code>, <code>system_category</code>…</div>
+      <div class="why"><b>Why:</b> women's share of ministers = <code>n_female_minister</code> ÷ <code>n_minister</code>. It starts in 1963, long before the World Bank's ministers data (2005) (Q9, Q12).</div>
+    </div>
+  </div>
+  <footer><span>Sources: Our World in Data (from V-Dem) · WhoGov v4.0, Nyrup &amp; Bramwell, University of Oslo</span><span>Joined to heads by country code + year before start</span></footer>
+</div></div>
+
+<!-- ======================== Slide 3 · country background ========================= -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 2 · The data · 3 of 4</div>
+  <h1>The leader's home country: background</h1>
+  <div class="sub">Same rule: the value for the leader's country, the year before the head starts</div>
+  <div class="cards four">
+    <div class="card">
+      <h2>Women in parliament</h2>
+      <div class="meta">World Bank <code>SG.GEN.PARL.ZS</code> · 266 rows × 71 · one row per country, one column per year · 1997+</div>
+      <div class="keep-list"><div class="label keep">Important</div><div class="chips">
+        <span class="chip">Country Code</span><span class="chip">1960 … 2025 <i>% of seats</i></span></div></div>
+      <div class="skip-list"><div class="label skip">Not important</div><code>Country Name</code>, <code>Indicator Name</code>, <code>Indicator Code</code></div>
+      <div class="why"><b>Why:</b> how many women hold seats in the leader's parliament. It's the clearest home-country signal in the step 1 check (Q9).</div>
+    </div>
+    <div class="card">
+      <h2>Legal equality (WBL)</h2>
+      <div class="meta">World Bank, Women, Business and the Law · JSON, 19,631 entries · country-year · 1970–2023 · score 1–100</div>
+      <div class="keep-list"><div class="label keep">Important</div><div class="chips">
+        <span class="chip">Country id</span><span class="chip">Time</span><span class="chip">value <i>score</i></span></div></div>
+      <div class="skip-list"><div class="label skip">Not important</div><code>Series</code>, <code>Version</code> (same in every row), country name</div>
+      <div class="why"><b>Why:</b> how equal the leader's country's laws are for women: work, pay, marriage, property and more (Q9).</div>
+    </div>
+    <div class="card">
+      <h2>Democracy (V-Dem)</h2>
+      <div class="meta">V-Dem v16 Core · 28,092 rows × <b>1,908</b> columns · country-year · 1789–2025</div>
+      <div class="keep-list"><div class="label keep">Important</div><div class="chips">
+        <span class="chip">country_text_id</span><span class="chip">year</span><span class="chip">v2x_polyarchy <i>0–1</i></span></div></div>
+      <div class="skip-list"><div class="label skip">Not important · 1,905</div>every other measure: <code>country_name</code>, <code>historical_date</code>, <code>v2x_libdem</code>, courts, media, elections… (read only 3 columns)</div>
+      <div class="why"><b>Why:</b> separates "women heads come from democracies" from "women heads come from countries with women in power" (Q9).</div>
+    </div>
+    <div class="card">
+      <h2>GDP per person</h2>
+      <div class="meta">World Bank <code>NY.GDP.PCAP.CD</code> · 266 rows × 71 · one row per country, one column per year · 1960+</div>
+      <div class="keep-list"><div class="label keep">Important</div><div class="chips">
+        <span class="chip">Country Code</span><span class="chip">1960 … 2025 <i>US$</i></span></div></div>
+      <div class="skip-list"><div class="label skip">Not important</div><code>Country Name</code>, <code>Indicator Name</code>, <code>Indicator Code</code></div>
+      <div class="why"><b>Why:</b> a check that "women in power at home" isn't just "rich country" in disguise (Q9).</div>
+    </div>
+  </div>
+  <footer><span>Sources: World Bank WDI · World Bank WDI Database Archives (Dec 2025 version) · V-Dem Institute</span><span>World Bank files also list regions like "World": those never match a nationality</span></footer>
+</div></div>
+
+<!-- ====================== Slide 4 · in the folder, not used ====================== -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 2 · The data · 4 of 4</div>
+  <h1>Saved for later questions: not used to answer this question</h1>
+  <div class="sub">These files are in <code>data/raw/</code> but play no part in answering the main question. The GWL Voices file that <b>does</b> answer it, <code>historical-organizations-data.csv</code>, is on slide 1.</div>
+  <div class="cards unused">
+    <div class="card">
+      <h2>GWL Voices · UN ambassadors</h2>
+      <div class="meta"><code>UN-reps-data.csv</code> · 12,715 rows × 4</div>
+      <div class="skip-list">Columns: <code>Year</code>, <code>Name</code>, <code>Gender</code>, <code>Country</code></div>
+      <div class="why"><b>Why not now:</b> it's for the saved question, "Do UN ambassadors become heads of international organizations?"</div>
+    </div>
+    <div class="card">
+      <h2>World Bank · women ministers</h2>
+      <div class="meta"><code>SG.GEN.MNST.ZS</code> · 264 rows × 71</div>
+      <div class="skip-list">Same layout as the other World Bank files</div>
+      <div class="why"><b>Why not now:</b> starts in 2005 with gaps. WhoGov covers the same thing from 1963.</div>
+    </div>
+    <div class="card">
+      <h2>World Bank · women in the labour force</h2>
+      <div class="meta"><code>SL.TLF.CACT.FE.ZS</code> · 266 rows × 71</div>
+      <div class="skip-list">Same layout as the other World Bank files</div>
+      <div class="why"><b>Why not now:</b> not one of the 13 questions. It could be a later check.</div>
+    </div>
+    <div class="card">
+      <h2>OWID · head of state, head of government</h2>
+      <div class="meta">Two files · about 27,000 rows × 4 each</div>
+      <div class="skip-list">Columns: <code>Entity</code>, <code>Code</code>, <code>Year</code>, woman yes/no</div>
+      <div class="why"><b>Why not now:</b> the chief-executive file already combines the two.</div>
+    </div>
+    <div class="card">
+      <h2>Codebooks and notes</h2>
+      <div class="meta">WhoGov codebook and v4 note · V-Dem codebook · World Bank metadata files</div>
+      <div class="skip-list">PDFs and metadata CSVs, no data</div>
+      <div class="why"><b>Why keep them:</b> they explain what each column means and how it was coded.</div>
+    </div>
+  </div>
+  <footer><span>Where each file came from: data/DATA_LOG.md</span><span></span></footer>
+</div></div>
+
+<script>
+  // Scale each fixed 1280 × 720 slide to the window width, keeping its shape.
+  function fit() {
+    const s = Math.min((window.innerWidth - 40) / 1280, 1.5);
+    document.querySelectorAll(".frame").forEach(f => {
+      f.style.width = 1280 * s + "px";
+      f.style.height = 720 * s + "px";
+      f.firstElementChild.style.transform = "scale(" + s + ")";
+    });
+  }
+  window.addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>

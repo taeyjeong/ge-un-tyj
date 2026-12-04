@@ -15,6 +15,7 @@ Every dataset the site shows, by where it comes from. **Built in** means the dat
 | PA-X Peace Agreements Database v10 | PeaceRep, University of Edinburgh | `/peace-agreements` (part 1 and all parts) | `public/peace-agreements/gender-provisions-in-peace-agreements.csv` |
 | PADD: Peace Agreement Delegate Dataset 1.0 | Elizabeth Good, APSR 2025 | `/peace-agreements#part-2a` | `public/peace-agreements/padd-agreement-level.csv`, `padd-delegate-level.csv` |
 | CFR Women's Participation in Peace Processes | Council on Foreign Relations | `/peace-agreements#part-2b` | `public/peace-agreements/cfr-womens-participation-73-processes.csv`, `cfr-to-pax-match.csv` |
+| GWL Voices heads of international organizations (639 heads, 62 organizations, 1909–2026), joined to OWID, WhoGov, World Bank and V-Dem | GWL Voices; analysis in the separate `gender-equality-gwl` project | `/peace-agreements#international-organizations` (Projects tab) | `public/women-heads-of-international-organizations/`: slides, charts, notebook and report, copied from `gender-equality-gwl` (no data files; the analysis is not re-run here) |
 | Country names, regions and groups | UN M49, UNDP | Every country picker | `lib/countries.json`, `lib/geography.json`, `lib/sdg-geographies.json`, `lib/oecd.ts` |
 
 The three peace datasets are also copied into Supabase for the AI. See [ai-data.md](ai-data.md).

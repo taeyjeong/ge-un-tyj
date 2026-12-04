@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 3 · Clean and merge</title>
+<style>
+  /* 16:9 slides (1280 × 720 each), stacked and scaled to the window width. */
+  :root {
+    --ink: #1d2433; --muted: #5d6677; --faint: #8a92a3; --line: #dde1e8;
+    --paper: #fff; --bg: #eef0f4; --accent: #3f51b5; --accent-soft: #eef0fb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); padding: 20px 0;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .frame { margin: 0 auto 20px; overflow: hidden; }
+  .slide { width: 1280px; height: 720px; background: var(--paper); transform-origin: top left;
+           padding: 34px 48px 24px; display: flex; flex-direction: column; gap: 14px;
+           box-shadow: 0 4px 24px rgba(20, 30, 60, .12); }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 28px; line-height: 1.2; }
+  h1 code, .sub code, li code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .sub { font-size: 15.5px; color: var(--muted); margin-top: -6px; }
+  .steps { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr);
+           grid-auto-flow: column; gap: 12px; min-height: 0; }
+  .step { border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px;
+          display: grid; grid-template-columns: 34px 1fr; gap: 4px 10px; align-content: start; }
+  .num { grid-row: span 2; width: 30px; height: 30px; border-radius: 8px; background: var(--accent-soft);
+         color: var(--accent); font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .step h2 { font-size: 20px; line-height: 1.3; }
+  .step ul { list-style: none; font-size: 16px; color: var(--muted); line-height: 1.4; }
+  .step ul li::before { content: "• "; color: var(--accent); }
+  .step p { font-size: 16.5px; color: var(--muted); line-height: 1.4; }
+  .step code { font-size: 15px; background: #f3f4f7; padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+  footer { font-size: 11.5px; color: var(--faint); display: flex; justify-content: space-between; }
+  /* Result slides */
+  .two { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-height: 0; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .box h2 { font-size: 19px; }
+  .box p, .box li { font-size: 15.5px; line-height: 1.42; color: var(--muted); }
+  .box ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .box ul li::before { content: "• "; color: var(--accent); }
+  .box b { color: var(--ink); }
+  .box code, td code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: #f3f4f7; padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+  .big { font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1; }
+  .big small { font-size: 17px; font-weight: 600; color: var(--muted); }
+  .colgroups { display: flex; flex-direction: column; gap: 9px; }
+  .colgroup .label { font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; }
+  .colgroup .cols { display: flex; flex-wrap: wrap; gap: 5px; }
+  .colgroup .cols span { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--accent-soft); color: var(--ink); padding: 2px 7px; border-radius: 5px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th { text-align: left; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 4px 8px; border-bottom: 1px solid #eef0f4; vertical-align: top; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.hl td { background: var(--accent-soft); }
+  .ok { color: #1f7a4d; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ======================= Slide 1 · the plan ======================= -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 3 · Clean and merge · the plan</div>
+  <h1>Eight steps to make <code>data/clean/heads.csv</code></h1>
+  <div class="sub">One row per head of an international organization, with the leader's home country added</div>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><h2>Clean the heads file</h2>
+      <ul><li>Rename the columns to short names</li><li>Turn F/M into 1/0</li>
+          <li>Fix "Djibout" to Djibouti</li><li>Treat "Not found" end years as missing</li></ul></div>
+    <div class="step"><div class="num">2</div><h2>Match each nationality to a country code</h2>
+      <p>All 119 names already match.</p></div>
+    <div class="step"><div class="num">3</div><h2>Add the organization type (how the head is chosen)</h2>
+      <p>Check the grouping against each organization's real selection rules, as step 1 said to do.</p></div>
+    <div class="step"><div class="num">4</div><h2>Build each organization's history</h2>
+      <p>The previous head, and whether it has had a woman before.</p></div>
+    <div class="step"><div class="num">5</div><h2>Clean each home-country dataset</h2>
+      <p>Into the same simple shape (country code, year, value) and save each one to <code>data/clean/</code>.</p></div>
+    <div class="step"><div class="num">6</div><h2>Join them to each head</h2>
+      <p>Using the year before the head started.</p></div>
+    <div class="step"><div class="num">7</div><h2>Run checks that stop the script if something is wrong</h2>
+      <ul><li>No rows lost</li><li>Every row has a country code</li>
+          <li>Every score within its range (WBL between 1 and 100, democracy between 0 and 1)</li></ul></div>
+    <div class="step"><div class="num">8</div><h2>Make the step 3 slide</h2>
+      <p>Showing what went in, what came out, and what was decided.</p></div>
+  </div>
+  <footer><span>Script: scripts/step03_clean.py</span><span>Results on the next slides</span></footer>
+</div></div>
+
+<!-- ======================= Slide 2 · what went in, what came out ======================= -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 3 · Clean and merge · what went in, what came out</div>
+  <h1>639 heads in, 639 heads out: nothing dropped, 14 columns added</h1>
+  <div class="two">
+    <div class="box">
+      <h2>In</h2>
+      <div class="big">639 <small>rows × 13 columns · GWL Voices heads of organizations</small></div>
+      <ul>
+        <li><b>Cleaned:</b> short column names · F/M → 1/0 · "Djibout" → Djibouti (1 row) · "Not found" end year → empty (16 rows)</li>
+        <li><b>Corrected (2 heads):</b> Eugeniusz Wyzner is Polish, not German; Peter Florin was East German, so his region is Eastern European. Kept in <code>data/reference/corrections.csv</code></li>
+        <li><b>Dropped columns (2):</b> <code>Source of Current Head</code>, <code>Data Retrieval Date</code></li>
+        <li><b>Plus 7 home-country measures</b>, each cleaned to country code, year, value and saved as <code>data/clean/country_*.csv</code>:</li>
+      </ul>
+      <table>
+        <tr><th>Measure</th><th>Source</th><th class="n">Countries</th><th>Years</th></tr>
+        <tr><td>Woman chief executive</td><td>OWID</td><td class="n">185</td><td>1789–2025</td></tr>
+        <tr><td>% women ministers</td><td>WhoGov</td><td class="n">177</td><td>1963–2025</td></tr>
+        <tr><td>Woman foreign minister</td><td>WhoGov</td><td class="n">177</td><td>1963–2025</td></tr>
+        <tr><td>% women MPs</td><td>World Bank</td><td class="n">241</td><td>1997–2025</td></tr>
+        <tr><td>Legal equality (WBL)</td><td>World Bank</td><td class="n">201</td><td>1970–2023</td></tr>
+        <tr><td>Democracy</td><td>V-Dem</td><td class="n">202</td><td>1789–2025</td></tr>
+        <tr><td>GDP per person</td><td>World Bank</td><td class="n">262</td><td>1960–2025</td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h2>Out: <code>data/clean/heads.csv</code></h2>
+      <div class="big">639 <small>rows × 25 columns · one row = one head</small></div>
+      <div class="colgroups">
+        <div class="colgroup"><div class="label">The head (cleaned from GWL)</div><div class="cols">
+          <span>org</span><span>org_name</span><span>chief_no</span><span>position</span><span>name</span><span>nationality</span><span>region</span><span>start</span><span>end</span><span>acting</span><span>woman</span></div></div>
+        <div class="colgroup"><div class="label">Added in step 3</div><div class="cols">
+          <span>iso3</span><span>state_then</span><span>org_type</span><span>selection</span><span>prev_woman</span><span>ever_woman_before</span><span>year_before</span></div></div>
+        <div class="colgroup"><div class="label">Home country, year before the start</div><div class="cols">
+          <span>woman_chief_exec</span><span>women_ministers_pct</span><span>woman_foreign_minister</span><span>women_mps_pct</span><span>wbl_score</span><span>democracy</span><span>gdp_pc</span></div></div>
+      </div>
+      <ul>
+        <li><b>Label:</b> <code>woman</code> = 1 for 89 heads, 0 for 550</li>
+        <li><b>Country codes:</b> all 119 nationality names → 117 countries</li>
+        <li><b>Previous head known</b> for 576 heads; empty for each organization's first head</li>
+      </ul>
+    </div>
+  </div>
+  <footer><span>Numbers: data/clean/step03_summary.json</span><span>Script: scripts/step03_clean.py</span></footer>
+</div></div>
+
+<!-- ======================= Slide 3 · how the head is chosen ======================= -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 3 · Clean and merge · organization type</div>
+  <h1>How each organization chooses its head, checked against its own rules</h1>
+  <div class="sub">Written for all 62 organizations in <code>data/reference/org_selection.csv</code>, with each organization's rule in one line</div>
+  <div class="two">
+    <div class="box">
+      <h2>Two columns added</h2>
+      <table>
+        <tr><th><code>selection</code></th><th><code>org_type</code></th><th class="n">Orgs</th><th class="n">Heads</th><th class="n">Women</th></tr>
+        <tr class="hl"><td><b>sg_appoints</b><br><span style="color:var(--muted);font-size:13.5px">the UN Secretary-General picks</span></td><td>un_appointed</td><td class="n">28</td><td class="n">240</td><td class="n">61</td></tr>
+        <tr><td rowspan="3"><b>members_elect</b><br><span style="color:var(--muted);font-size:13.5px">member governments choose</span></td><td>un_elected</td><td class="n">14</td><td class="n">130</td><td class="n">8</td></tr>
+        <tr><td>financial</td><td class="n">12</td><td class="n">108</td><td class="n">7</td></tr>
+        <tr><td>regional_other</td><td class="n">7</td><td class="n">81</td><td class="n">8</td></tr>
+        <tr><td><b>regional_rotation</b><br><span style="color:var(--muted);font-size:13.5px">rotates between UN regions</span></td><td>unga</td><td class="n">1</td><td class="n">80</td><td class="n">5</td></tr>
+      </table>
+      <p>All heads, every year and acting heads included. 61 of the 89 women heads were picked by the Secretary-General.</p>
+    </div>
+    <div class="box">
+      <h2>What the check of the rules changed</h2>
+      <ul>
+        <li><b>The step 1 grouping held.</b> Every organization stayed in the same type.</li>
+        <li><b>UNHCR, UNEP and UN-Habitat:</b> the General Assembly formally elects the head, but votes on <b>one</b> name the Secretary-General puts forward. Kept as <code>sg_appoints</code>.</li>
+        <li><b>WFP:</b> appointed jointly by the UN Secretary-General and the FAO Director-General. Kept as <code>sg_appoints</code>.</li>
+        <li><b>Regional and other bodies</b> (AU, EU, OAS, OECD, IEA, IPU, WTO) choose the same way as UN agencies (member governments vote), so <code>selection</code> puts them together, while <code>org_type</code> keeps them apart.</li>
+        <li><b>The rules were written from each organization's published rules, not downloaded.</b> Worth spot-checking before quoting.</li>
+      </ul>
+    </div>
+  </div>
+  <footer><span>Reference table: data/reference/org_selection.csv</span><span>Script: scripts/step03_clean.py, part 3</span></footer>
+</div></div>
+
+<!-- ======================= Slide 4 · decisions, joins, checks ======================= -->
+<div class="frame"><div class="slide">
+  <div class="kicker">Step 3 · Clean and merge · what was decided and checked</div>
+  <h1>Decisions, the joins, and the checks</h1>
+  <div class="two">
+    <div class="box">
+      <h2>Decisions</h2>
+      <ul>
+        <li><b>Acting heads (22, 4 women):</b> kept, with <code>acting</code> = True. They count toward <code>ever_woman_before</code>, but <code>prev_woman</code> looks back to the last <b>non-acting</b> head.</li>
+        <li><b>Heads before 1985:</b> kept. The 1985 cutoff is applied when the model is built.</li>
+        <li><b>UN General Assembly presidents (80):</b> kept as their own type, <code>unga</code>.</li>
+        <li><b>Old country names (10 heads, column <code>state_then</code>):</b> GWL lists today's country, so the year-before values come from the state that existed then: West Germany, East Germany (Peter Florin), the Soviet Union and Yugoslavia.</li>
+        <li><b>Worth knowing:</b> for Michelle Bachelet (UN Women 2010, OHCHR 2018), the woman leading her home country the year before was Bachelet herself.</li>
+      </ul>
+      <p><span class="ok">All checks passed:</span> 639 rows in = 639 out · one row per head · every row has a country code and a type · every score inside its range (WBL 1–100, democracy 0–1, % 0–100) · no head ends before starting.</p>
+    </div>
+    <div class="box">
+      <h2>How full each measure is: 383 heads since 1985, not acting</h2>
+      <table>
+        <tr><th>Measure</th><th class="n">Filled</th><th>Why the rest are empty</th></tr>
+        <tr><td>GDP per person</td><td class="n">381</td><td>None for East Germany or for Yugoslavia in 1991</td></tr>
+        <tr><td>Democracy</td><td class="n">378</td><td>5 from countries V-Dem doesn't cover</td></tr>
+        <tr><td>% women ministers</td><td class="n">377</td><td>6 from countries WhoGov doesn't cover</td></tr>
+        <tr><td>Woman foreign minister</td><td class="n">376</td><td>6 countries not covered · 1 gap</td></tr>
+        <tr><td>Woman chief executive</td><td class="n">376</td><td>5 countries not covered · 2 gaps, including Switzerland, which has no single leader</td></tr>
+        <tr><td>Legal equality (WBL)</td><td class="n">372</td><td>10 heads started 2024–2026; WBL ends in 2023 · none for East Germany</td></tr>
+        <tr class="hl"><td>% women MPs</td><td class="n">267</td><td><b>111 heads started before 1998</b>; the data starts in 1997 · 2 countries not covered · 3 gaps</td></tr>
+      </table>
+      <p>Countries not covered are small Caribbean states (Antigua and Barbuda, Grenada, Saint Lucia, Barbados) and Palestine.</p>
+    </div>
+  </div>
+  <footer><span>Numbers: data/clean/step03_summary.json</span><span>Next: step 4, describe every column</span></footer>
+</div></div>
+
+<script>
+  // Scale each fixed 1280 × 720 slide to the window width, keeping its shape.
+  function fit() {
+    const s = Math.min((window.innerWidth - 40) / 1280, 1.5);
+    document.querySelectorAll(".frame").forEach(f => {
+      f.style.width = 1280 * s + "px";
+      f.style.height = 720 * s + "px";
+      f.firstElementChild.style.transform = "scale(" + s + ")";
+    });
+  }
+  window.addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>
