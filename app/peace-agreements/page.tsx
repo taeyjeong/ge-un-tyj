@@ -2,7 +2,7 @@ import Link from 'next/link';
 import DatasetTabs from '../../components/DatasetTabs';
 import {navigationCountries} from '../../lib/navigation';
 import {lastUpdated} from '../../lib/project-log';
-export const metadata={title:'Projects · GE / UN Data',description:'Data science projects on women at the table. Peace agreements: which agreements mention women, and does it matter who is at the table (PA-X, PADD, CFR)? International organizations: what makes an organization more likely to choose a woman as its head (GWL Voices)?'};
+export const metadata={title:'Projects · GE / UN Data',description:'Data science projects on women at the table. Peace agreements: which agreements mention women, and does it matter who is at the table (PA-X, PADD, CFR)? International organizations: what makes an organization more likely to choose a woman as its head (GWL Voices)? Diplomacy: for one ambassador posting, how likely is it that a woman was sent (GenDip)?'};
 const B='/peace-agreements/';
 interface Part{id:string;label:string;data:string;question:string;intro:string;finding:string;slides:string;notebook:string;downloads:{href:string;label:string;external?:boolean}[];note?:string}
 const PARTS:Part[]=[
@@ -25,15 +25,17 @@ const PARTS:Part[]=[
 ];
 const G='/women-heads-of-international-organizations/';
 const GWL_STEPS=[['step01_question','1 · Question'],['step02_data','2 · Data'],['step03_clean','3 · Clean'],['step04_dictionary','4 · Columns'],['step05_explore','5 · Explore'],['step06_label','6 · Label'],['step07_baseline','7 · Baseline'],['step08_split','8 · Split'],['step09_model','9 · Model'],['step10_test','10 · Test'],['step11_interpret','11 · Interpret'],['step12_report','12 · The answer']];
+const D='/women-in-diplomacy/';
+const DIP_STEPS=[['1','Title'],['2','Roadmap'],['3','1 · Question'],['7','5 · Explore'],['16','6 · Label'],['17','7 · Baseline'],['18','8 · Honesty rules'],['19','9 · Models'],['21','10 · Test'],['23','11 · Interpret'],['25','11b · By country'],['26','12 · Findings'],['28','13 · Post history']];
 const updated=new Date(lastUpdated+'T12:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
 export default async function Page({searchParams}:{searchParams:Promise<{countries?:string|string[]}>}){
  const params=await searchParams;const selected=navigationCountries(params.countries);
  return <><header><Link className="brand" href="/">GE<span> / UN DATA</span></Link><span>PROJECTS</span></header><main className="project-log"><DatasetTabs active="/peace-agreements" countries={selected}/>
-  <div className="eyebrow">DATA SCIENCE PROJECTS · PEACE AGREEMENTS · INTERNATIONAL ORGANIZATIONS</div>
-  <h1>Women at the table: in peace agreements and at the head of international organizations</h1>
-  <p className="intro">Two data science projects. Each has its slides, a Jupyter notebook to download, and a summary of what the data shows.</p>
+  <div className="eyebrow">DATA SCIENCE PROJECTS · PEACE AGREEMENTS · INTERNATIONAL ORGANIZATIONS · DIPLOMACY</div>
+  <h1>Women at the table: in peace agreements, at the head of international organizations and in diplomacy</h1>
+  <p className="intro">Three data science projects. Each has its slides, a Jupyter notebook to download, and a summary of what the data shows.</p>
   <p className="project-updated">Last updated {updated} · <Link href="/project-log">Project log: questions, data issues & decisions →</Link> · <Link href="/ask-history">Questions people asked the AI →</Link></p>
-  <nav className="log-jump" aria-label="Projects and parts">{PARTS.map(p=><a key={p.id} href={'#'+p.id}>Peace agreements · {p.label}</a>)}<a href="#international-organizations">International organizations · GWL Voices</a></nav>
+  <nav className="log-jump" aria-label="Projects and parts">{PARTS.map(p=><a key={p.id} href={'#'+p.id}>Peace agreements · {p.label}</a>)}<a href="#international-organizations">International organizations · GWL Voices</a><a href="#diplomacy">Diplomacy · GenDip</a></nav>
   <section id="peace-agreements" className="project-part" aria-labelledby="peace-agreements-h">
    <div className="eyebrow">PROJECT 1 · A THREE-PART PROJECT · PA-X · PADD · CFR</div>
    <h2 id="peace-agreements-h">Which peace agreements mention women, and does it matter who is at the table?</h2>
@@ -58,7 +60,17 @@ export default async function Page({searchParams}:{searchParams:Promise<{countri
    <div className="project-slides"><iframe name="gwl-slides" src={G+'slides/step12_report.html'} title="International organizations: what makes a woman more likely to be chosen as head? Slides" loading="lazy"/></div>
    <p className="project-note">The slides open on step 12, the answer. Pick a step above to switch decks, and scroll inside the slides to move through a deck. The notebook shows every step’s tables and charts; it re-runs the project’s Python scripts, which aren’t included in the download.</p>
   </section>
+  <section id="diplomacy" className="project-part" aria-labelledby="diplomacy-h">
+   <div className="eyebrow">PROJECT 3 · GENDIP · WORLD BANK · V-DEM · IPU · IDEA · QAROT · GWL VOICES</div>
+   <h2 id="diplomacy-h">For one ambassador posting, how likely is it that a woman was sent?</h2>
+   <p className="project-part-intro">GenDip (Towns &amp; Niklasson, University of Gothenburg) lists every bilateral ambassador with their gender in snapshot years from 1968 to 2024. Women went from 5.9% of the world’s ambassadors in 1998 to 23.4% in 2024. The 68,921 postings from 1998 on are joined to facts about the sending and receiving countries, always from the year before the list. Logistic regression and XGBoost are chosen with walk-forward validation, then tested once on the 9,391 postings of 2024.</p>
+   <p className="project-finding"><strong>Finding:</strong> Who gets sent is mostly continuity. In 2024, posts last held by a woman went to a woman 57% of the time, against 15% for posts last held by a man; the sending country’s habit comes next. With those two clues the model ranks a woman’s posting above a man’s 78% of the time (habit alone: 70%). Democracy and region add a little; women in parliament and quota laws barely matter for who is sent abroad. The model misses countries that change course quickly.</p>
+   <div className="project-actions"><a className="button" href={D+'slides/index.html'} target="_blank" rel="noopener">Open slides full screen ↗</a><a className="button secondary" href={D+'women-in-diplomacy-report.md'} download>Download the report (.md)</a></div>
+   <nav className="log-jump" aria-label="Steps of the diplomacy project">{DIP_STEPS.map(([n,l])=><a key={n} href={D+'slides/index.html#'+n} target="diplomacy-slides">{l}</a>)}</nav>
+   <div className="project-slides"><iframe name="diplomacy-slides" src={D+'slides/index.html'} title="Diplomacy: how likely is it that a woman was sent as ambassador? Slides" loading="lazy"/></div>
+   <p className="project-note">Click the slides, then use ← → to move between them, or pick a step above. Each slide has Show details buttons for the numbers behind it.</p>
+  </section>
   <p className="project-updated" style={{marginTop:40}}><Link href="/project-log">Project log →</Link> Questions considered, data sources, every data issue found and how it was handled, and dated updates. Last updated {updated}.</p>
-  <footer><p>Peace agreements data: PA-X Peace Agreements Database, Version 10, University of Edinburgh (peaceagreements.org) · Peace Agreement Delegate Dataset 1.0, E. Good, Harvard Dataverse (doi:10.7910/DVN/MBMU7F), CC0 · Council on Foreign Relations, Women’s Participation in Peace Processes (cfr.org).<br/>International organizations data: GWL Voices, Women in Multilateralism · Our World in Data (from V-Dem) · WhoGov v4.0 (Nyrup & Bramwell) · World Bank, World Development Indicators and Women, Business and the Law · V-Dem v16.</p><p>Independent explorer.<br/>Not affiliated with the data publishers.</p></footer>
+  <footer><p>Peace agreements data: PA-X Peace Agreements Database, Version 10, University of Edinburgh (peaceagreements.org) · Peace Agreement Delegate Dataset 1.0, E. Good, Harvard Dataverse (doi:10.7910/DVN/MBMU7F), CC0 · Council on Foreign Relations, Women’s Participation in Peace Processes (cfr.org).<br/>International organizations data: GWL Voices, Women in Multilateralism · Our World in Data (from V-Dem) · WhoGov v4.0 (Nyrup & Bramwell) · World Bank, World Development Indicators and Women, Business and the Law · V-Dem v16.<br/>Diplomacy data: GenDip dataset v. August 2025, Towns &amp; Niklasson, University of Gothenburg · World Bank, World Development Indicators · V-Dem v16 · IPU Parline · International IDEA gender quotas database · QAROT · GWL Voices.</p><p>Independent explorer.<br/>Not affiliated with the data publishers.</p></footer>
  </main></>;
 }
